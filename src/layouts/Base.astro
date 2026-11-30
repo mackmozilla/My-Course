@@ -1,0 +1,121 @@
+---
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+
+const { title = 'Azure', crumbs = [], description = '' } = Astro.props;
+const fullTitle = title === 'Azure' ? 'Azure' : `${title} · Azure`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
+    <meta name="theme-color" content="#0078d4" />
+    <meta property="og:title" content={fullTitle} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:type" content="website" />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme = stored === 'light' || stored === 'dark'
+            ? stored
+            : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (err) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <Sidebar />
+      <div class="scrim" id="scrim" hidden></div>
+      <div class="column">
+        <header class="topbar">
+          <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-expanded="false" aria-controls="sidebar">
+            <span class="sr-only">Open menu</span>
+            <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            </svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18"></path>
+            </svg>
+          </button>
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol>
+              {
+                crumbs.map((crumb) => (
+                  <li>
+                    {crumb.href ? (
+                      <a href={crumb.href}>{crumb.label}</a>
+                    ) : (
+                      <span aria-current="page">{crumb.label}</span>
+                    )}
+                  </li>
+                ))
+              }
+            </ol>
+          </nav>
+          <div class="top-actions">
+            <button type="button" class="search-open" id="search-open">
+              <span>Search</span>
+              <kbd>/</kbd>
+            </button>
+            <button type="button" class="icon-btn" id="theme-btn" aria-label="Toggle color theme">
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"></path>
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+        <main id="main">
+          <slot />
+        </main>
+      </div>
+    </div>
+
+    <div class="search-modal" id="search-modal" hidden>
+      <div class="search-backdrop" data-close-search></div>
+      <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-label">
+        <label id="search-label" class="sr-only" for="search-input">Search lessons</label>
+        <input id="search-input" type="search" placeholder="Search lessons and titles" autocomplete="off" enterkeyhint="search" />
+        <p class="search-hint" id="search-hint">
+          Try
+          <button type="button" data-query="deallocated">deallocated</button>
+          <button type="button" data-query="availability zones">availability zones</button>
+          <button type="button" data-query="az group list">az group list</button>
+          <button type="button" data-query="conditional access">conditional access</button>
+        </p>
+        <p class="search-status" id="search-status" aria-live="polite"></p>
+        <ol class="search-results" id="search-results"></ol>
+        <div class="search-foot">
+          <span>Results jump to the topic</span>
+          <span>Esc to close</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      import '../scripts/site.js';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  [data-theme='light'] .icon-sun { display: none; }
+  [data-theme='dark'] .icon-moon { display: none; }
+  [hidden] { display: none !important; }
+</style>

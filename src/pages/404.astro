@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+const base = import.meta.env.BASE_URL;
+---
+
+<Base title="Page not found" crumbs={[{ href: base, label: 'Azure' }, { label: 'Not found' }]}>
+  <div class="page">
+    <h1 class="page-title">That page isn’t in the course.</h1>
+    <p><a href={base}>Back to Azure</a></p>
+  </div>
+</Base>

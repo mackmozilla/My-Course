@@ -1,0 +1,28 @@
+---
+import { topicHref } from '../lib/content.mjs';
+
+const { course, prev, next } = Astro.props;
+---
+
+<nav class="pager" aria-label="Previous and next topics">
+  {
+    prev ? (
+      <a class="prev" href={topicHref(course, prev.topic)}>
+        <span>Previous</span>
+        <strong>{prev.topic.title}</strong>
+      </a>
+    ) : (
+      <span class="is-spacer"></span>
+    )
+  }
+  {
+    next ? (
+      <a class="next" href={topicHref(course, next.topic)}>
+        <span>Next</span>
+        <strong>{next.topic.title}</strong>
+      </a>
+    ) : (
+      <span class="is-spacer"></span>
+    )
+  }
+</nav>

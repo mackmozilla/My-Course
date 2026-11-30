@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import Pager from '../../components/Pager.astro';
+import {
+  archive,
+  checkOpen,
+  courseHref,
+  courseLabel,
+  findTopic,
+  isOtherWeek,
+  neighbors,
+  orderedTopics,
+  weekHref,
+} from '../../lib/content.mjs';
+import { plainText, renderTopic } from '../../lib/markdown.mjs';
+
+export function getStaticPaths() {
+  return archive.courses.flatMap((course) =>
+    orderedTopics(course).map(({ week, topic }) => {
+      if (!topic.slug || topic.slug === 'browse') {
+        throw new Error(`Topic slug “${topic.slug}” is reserved or empty`);
+      }
+      return {
+        params: { course: course.id, slug: topic.slug },
+        props: { course, week, topic },
+      };
+    }),
+  );
+}
+
+const { course, week, topic } = Astro.props;
+const found = findTopic(course.id, topic.slug);
+if (!found) throw new Error(`Missing topic ${topic.slug}`);
+const { prev, next } = neighbors(course, topic.slug);
+const rendered = renderTopic(topic);
+const label = courseLabel(course);
+const base = import.meta.env.BASE_URL;
+const other = isOtherWeek(week);
+const open = checkOpen(topic);
+const learnerCount = topic.messages.filter((message) => message.role === 'learner').length;
+const instructorCount = topic.messages.length - learnerCount;
+const lead = topic.messages.find((message) => message.role === 'instructor') || topic.messages[0];
+const description = plainText(lead?.markdown || topic.title).slice(0, 180);
+---
+
+<Base
+  title={topic.title}
+  description={description}
+  crumbs={[
+    { href: base, label: 'Azure' },
+    { href: courseHref(course), label },
+    { href: weekHref(course, week), label: week.title },
+    { label: topic.title },
+  ]}
+>
+  <div class="page">
+    <div class="topic-layout">
+      <header class="topic-head">
+        <p class:list={['kicker', { 'is-other': other }]}>
+          <a href={weekHref(course, week)}>{week.title}</a>
+        </p>
+        <h1 class="topic-title" data-topic-title={topic.title} data-week-title={week.title}>{topic.title}</h1>
+        <ul class="meta-row">
+          <li>{topic.messages.length} {topic.messages.length === 1 ? 'message' : 'messages'}</li>
+          <li>{instructorCount} instructor</li>
+          <li>{learnerCount} learner</li>
+          {open && <li class="open-flag">Check question open</li>}
+        </ul>
+        {other && <p class="other-note">Onboarding and logistics. This sits apart from the weekly lessons.</p>}
+      </header>
+
+      {
+        rendered.headings.length > 0 && (
+          <nav class="onpage" aria-label="On this page">
+            <p class="onpage-label">On this page</p>
+            <ol>
+              {rendered.headings.map((heading) => (
+                <li class={`lv-${heading.level}`}>
+                  <a href={`#${heading.id}`}>{heading.label}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      <div class="turns">
+        {
+          rendered.messages.map((message) => (
+            <section class={`turn ${message.role}`} id={`m-${message.index}`}>
+              <div class="turn-meta">
+                <span class="who">{message.role === 'learner' ? 'Learner' : 'Instructor'}</span>
+                <time>{message.timestamp}</time>
+              </div>
+              <div class:list={['prose', { 'question-card': message.card }]}>
+                <Fragment set:html={`<!--msg:${message.index}-->${message.html}<!--/msg:${message.index}-->`} />
+              </div>
+            </section>
+          ))
+        }
+      </div>
+
+      <Pager course={course} prev={prev} next={next} />
+    </div>
+  </div>
+</Base>

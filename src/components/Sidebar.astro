@@ -1,0 +1,66 @@
+---
+import {
+  archive,
+  browseHref,
+  courseHref,
+  courseLabel,
+  displayWeeks,
+  isOtherWeek,
+  topicHref,
+  weekHref,
+} from '../lib/content.mjs';
+
+const current = (Astro.url.pathname.replace(/\/+$/, '') || '/');
+function norm(path) {
+  const stripped = String(path).replace(/\/+$/, '');
+  return stripped || '/';
+}
+function isCurrent(path) {
+  return norm(path) === current;
+}
+---
+
+<aside id="sidebar" class="sidebar">
+  <a class="brand" href={import.meta.env.BASE_URL}>
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#0078D4"></rect>
+      <path fill="#fff" d="M16.2 6.2 26.4 25.2h-4.2l-1.8-3.8h-8.4l-1.8 3.8H6L16.2 6.2Zm0 7.1-2.8 5.8h5.6l-2.8-5.8Z"></path>
+    </svg>
+    <span>Azure</span>
+  </a>
+  <div class="side-scroll">
+    {
+      archive.courses.map((course) => (
+        <div class="course-block">
+          <a class="course-link" href={courseHref(course)} aria-current={isCurrent(courseHref(course)) ? 'page' : undefined}>
+            {courseLabel(course)}
+            <small>Course</small>
+          </a>
+          <p class="course-sub">{course.title}</p>
+          <nav aria-label={`${courseLabel(course)} weeks and topics`}>
+            {displayWeeks(course).map((week) => (
+              <div class:list={['week-block', { 'is-other': isOtherWeek(week) }]}>
+                <a class="week-link" href={weekHref(course, week)}>{week.title}</a>
+                <ul class="toc">
+                  {week.topics.map((topic) => (
+                    <li>
+                      <a
+                        href={topicHref(course, topic)}
+                        aria-current={isCurrent(topicHref(course, topic)) ? 'page' : undefined}
+                      >
+                        {topic.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <a class="browse-link" href={browseHref(course)} aria-current={isCurrent(browseHref(course)) ? 'page' : undefined}>
+            Browse all topics
+          </a>
+        </div>
+      ))
+    }
+  </div>
+</aside>

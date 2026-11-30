@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import {
+  archive,
+  checkOpen,
+  courseHref,
+  courseLabel,
+  displayWeeks,
+  isOtherWeek,
+  topicHref,
+} from '../../lib/content.mjs';
+
+export function getStaticPaths() {
+  return archive.courses.map((course) => ({
+    params: { course: course.id },
+    props: { course },
+  }));
+}
+
+const { course } = Astro.props;
+const label = courseLabel(course);
+const base = import.meta.env.BASE_URL;
+---
+
+<Base
+  title={`Browse · ${label}`}
+  description={`All ${label} topics by week.`}
+  crumbs={[
+    { href: base, label: 'Azure' },
+    { href: courseHref(course), label },
+    { label: 'Browse' },
+  ]}
+>
+  <div class="page">
+    <div class="toolbar">
+      <div>
+        <p class="page-kicker">{label}</p>
+        <h1 class="page-title">All topics</h1>
+      </div>
+      <div class="view-toggle" role="group" aria-label="Layout">
+        <button type="button" data-view="grid" aria-pressed="true">Grid</button>
+        <button type="button" data-view="list" aria-pressed="false">List</button>
+      </div>
+    </div>
+    <p class="page-intro">Every topic, grouped by week. Onboarding and logistics are last.</p>
+
+    <div id="topic-index">
+      {
+        displayWeeks(course).map((week) => (
+          <section class:list={['week', 'week-block-cards', { 'is-other': isOtherWeek(week) }]} id={`browse-${week.id}`}>
+            <h2>{week.title}</h2>
+            {isOtherWeek(week) && <p class="other-note">Separate from the weekly lessons.</p>}
+            <div class="cards">
+              {week.topics.map((topic) => (
+                <a class="card" href={topicHref(course, topic)}>
+                  <span class="card-kicker">{week.title}</span>
+                  <strong>{topic.title}</strong>
+                  <em>
+                    {topic.messages.length} {topic.messages.length === 1 ? 'message' : 'messages'}
+                    {checkOpen(topic) ? ' · Check question open' : ''}
+                  </em>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</Base>

@@ -1,0 +1,58 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  archive,
+  browseHref,
+  courseHref,
+  courseLabel,
+  courseStats,
+  orderedTopics,
+  topicHref,
+} from '../lib/content.mjs';
+
+const course = archive.courses[0];
+const stats = courseStats(course);
+const topics = orderedTopics(course).filter((item) => item.week.id !== 'other' && !/^other\b/i.test(item.week.title));
+const first = topics[0];
+const latest = topics.at(-1);
+const description = 'Instructor lessons for AZ-900 and AZ-104, kept word for word, with your questions beside them.';
+---
+
+<Base title="Azure" crumbs={[{ label: 'Azure' }]} description={description}>
+  <div class="page">
+    <header class="hero">
+      <p class="eyebrow">Study</p>
+      <h1>Azure</h1>
+      <p class="lede">Instructor lessons, word for word, with your questions kept beside the answers.</p>
+    </header>
+
+    {
+      course && (
+        <a class="course-card" href={courseHref(course)}>
+          <span class="pill">{courseLabel(course)}</span>
+          <h2>{course.title}</h2>
+          <p class="stats">
+            <strong>{stats.studyWeeks} weeks</strong> · {stats.studyTopics} topics · {stats.instructor} instructor notes · {stats.learner} learner replies
+          </p>
+          <p class="stats stats-quiet">
+            {stats.otherTopics} onboarding and logistics notes sit at the end.
+            {stats.openChecks === 1 ? ' 1 check question is still open.' : ''}
+          </p>
+          <span class="card-cta">Open course</span>
+        </a>
+      )
+    }
+
+    <ul class="home-links">
+      {first && <li><a href={topicHref(course, first.topic)}>Start at the beginning</a></li>}
+      {latest && <li><a href={topicHref(course, latest.topic)}>Latest lesson</a></li>}
+      {course && <li><a href={browseHref(course)}>Browse all topics</a></li>}
+    </ul>
+    <p id="continue" hidden></p>
+
+    <p class="colophon">
+      Source: {archive.source_agent}. Extracted {archive.extracted_at}. Transcript through position {archive.last_position}.
+      Lessons are rendered from <code>content/content.json</code> and are not summarized.
+    </p>
+  </div>
+</Base>
