@@ -5,6 +5,7 @@ import {
   courseHref,
   courseLabel,
   displayWeeks,
+  href,
   isOtherWeek,
   topicHref,
   weekHref,
@@ -46,6 +47,7 @@ function isCurrent(path) {
                     <li>
                       <a
                         href={topicHref(course, topic)}
+                        data-slug={topic.slug}
                         aria-current={isCurrent(topicHref(course, topic)) ? 'page' : undefined}
                       >
                         {topic.title}
@@ -56,6 +58,9 @@ function isCurrent(path) {
               </div>
             ))}
           </nav>
+          <a class="browse-link" href={href(course.id, 'review')} aria-current={isCurrent(href(course.id, 'review')) ? 'page' : undefined}>
+            Review deck
+          </a>
           <a class="browse-link" href={browseHref(course)} aria-current={isCurrent(browseHref(course)) ? 'page' : undefined}>
             Browse all topics
           </a>

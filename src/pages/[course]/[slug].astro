@@ -6,18 +6,18 @@ import {
   checkOpen,
   courseHref,
   courseLabel,
-  findTopic,
   isOtherWeek,
   neighbors,
   orderedTopics,
   weekHref,
 } from '../../lib/content.mjs';
-import { plainText, renderTopic } from '../../lib/markdown.mjs';
+import { plainText } from '../../lib/markdown.mjs';
+import { groupSteps, topicSteps } from '../../lib/steps.mjs';
 
 export function getStaticPaths() {
   return archive.courses.flatMap((course) =>
     orderedTopics(course).map(({ week, topic }) => {
-      if (!topic.slug || topic.slug === 'browse') {
+      if (!topic.slug || topic.slug === 'browse' || topic.slug === 'review') {
         throw new Error(`Topic slug “${topic.slug}” is reserved or empty`);
       }
       return {
@@ -29,18 +29,16 @@ export function getStaticPaths() {
 }
 
 const { course, week, topic } = Astro.props;
-const found = findTopic(course.id, topic.slug);
-if (!found) throw new Error(`Missing topic ${topic.slug}`);
 const { prev, next } = neighbors(course, topic.slug);
-const rendered = renderTopic(topic);
+const steps = topicSteps(topic);
+const groups = groupSteps(steps);
 const label = courseLabel(course);
 const base = import.meta.env.BASE_URL;
 const other = isOtherWeek(week);
 const open = checkOpen(topic);
-const learnerCount = topic.messages.filter((message) => message.role === 'learner').length;
-const instructorCount = topic.messages.length - learnerCount;
 const lead = topic.messages.find((message) => message.role === 'instructor') || topic.messages[0];
 const description = plainText(lead?.markdown || topic.title).slice(0, 180);
+const weekSlugs = week.topics.map((item) => item.slug).join(' ');
 ---
 
 <Base
@@ -53,54 +51,85 @@ const description = plainText(lead?.markdown || topic.title).slice(0, 180);
     { label: topic.title },
   ]}
 >
-  <div class="page">
-    <div class="topic-layout">
-      <header class="topic-head">
-        <p class:list={['kicker', { 'is-other': other }]}>
-          <a href={weekHref(course, week)}>{week.title}</a>
-        </p>
-        <h1 class="topic-title" data-topic-title={topic.title} data-week-title={week.title}>{topic.title}</h1>
-        <ul class="meta-row">
-          <li>{topic.messages.length} {topic.messages.length === 1 ? 'message' : 'messages'}</li>
-          <li>{instructorCount} instructor</li>
-          <li>{learnerCount} learner</li>
-          {open && <li class="open-flag">Check question open</li>}
-        </ul>
-        {other && <p class="other-note">Onboarding and logistics. This sits apart from the weekly lessons.</p>}
-      </header>
-
-      {
-        rendered.headings.length > 0 && (
-          <nav class="onpage" aria-label="On this page">
-            <p class="onpage-label">On this page</p>
-            <ol>
-              {rendered.headings.map((heading) => (
-                <li class={`lv-${heading.level}`}>
-                  <a href={`#${heading.id}`}>{heading.label}</a>
-                </li>
-              ))}
-            </ol>
-          </nav>
-        )
-      }
-
-      <div class="turns">
-        {
-          rendered.messages.map((message) => (
-            <section class={`turn ${message.role}`} id={`m-${message.index}`}>
-              <div class="turn-meta">
-                <span class="who">{message.role === 'learner' ? 'Learner' : 'Instructor'}</span>
-                <time>{message.timestamp}</time>
-              </div>
-              <div class:list={['prose', { 'question-card': message.card }]}>
-                <Fragment set:html={`<!--msg:${message.index}-->${message.html}<!--/msg:${message.index}-->`} />
-              </div>
-            </section>
-          ))
-        }
+  <div class="page player-page">
+    <header class="topic-head">
+      <p class:list={['kicker', { 'is-other': other }]}>
+        <a href={weekHref(course, week)}>{week.title}</a>
+      </p>
+      <h1 class="topic-title" data-topic-title={topic.title} data-week-title={week.title}>{topic.title}</h1>
+      <div class="player-tools">
+        <p class="step-count" id="step-count">1 / {steps.length}</p>
+        <button type="button" class="text-btn" id="read-mode" aria-pressed="false">Read all</button>
       </div>
+      {open && <p class="open-flag">Check question still open in class</p>}
+      {other && <p class="other-note">Side path. Onboarding and logistics, not a weekly lesson.</p>}
+    </header>
 
-      <Pager course={course} prev={prev} next={next} />
+    <div
+      class="player"
+      id="player"
+      data-slug={topic.slug}
+      data-week={week.id}
+      data-week-slugs={weekSlugs}
+      data-total={steps.length}
+    >
+      {
+        groups.map((group) => (
+          <section class={`turn ${group.role}`} id={`m-${group.messageIndex}`}>
+            <Fragment set:html={`<!--msg:${group.messageIndex}-->`} />
+            {group.steps.map((step) => (
+              <article
+                class:list={['step', { 'is-current': step.index === 0 }]}
+                data-i={step.index}
+                data-kind={step.kind}
+                data-card={step.kind === 'check' ? step.id : undefined}
+                data-parent-check={step.parentCheck || undefined}
+                hidden={step.index !== 0}
+              >
+                <p class="step-kicker">{step.label}</p>
+                <p class="turn-meta">
+                  <span class="who">{step.role === 'learner' ? 'Learner' : 'Instructor'}</span>
+                  <time>{step.timestamp}</time>
+                </p>
+                <div class:list={['prose', { 'question-card': step.card }]}>
+                  <Fragment set:html={step.html} />
+                </div>
+                {step.kind === 'check' && (
+                  <div class="recall">
+                    <label for={`answer-${step.index}`}>Your answer, before the reveal</label>
+                    <textarea id={`answer-${step.index}`} rows="3" placeholder="Say it in your own words"></textarea>
+                    <div class="recall-actions">
+                      <button type="button" data-lock>Lock it in</button>
+                      <button type="button" class="ghost" data-aloud>I answered out loud</button>
+                    </div>
+                    <p class="recall-note" hidden>Locked in. Next shows the class thread, word for word.</p>
+                  </div>
+                )}
+                {step.parentCheck && (
+                  <div class="rate">
+                    <p>How did that check go?</p>
+                    <button type="button" data-rate="miss" data-card={step.parentCheck}>Missed it</button>
+                    <button type="button" class="ghost" data-rate="got" data-card={step.parentCheck}>Got it</button>
+                  </div>
+                )}
+              </article>
+            ))}
+            <Fragment set:html={`<!--/msg:${group.messageIndex}-->`} />
+          </section>
+        ))
+      }
     </div>
+
+    <div class="done-card" id="done-card" hidden>
+      <p>Stop cleared.</p>
+      {next && <a href={`${base}${course.id}/${next.topic.slug}/`}>Next: {next.topic.title}</a>}
+    </div>
+
+    <div class="player-bar" id="player-bar">
+      <button type="button" id="step-prev" disabled>Back</button>
+      <button type="button" id="step-next">{steps.length === 1 ? 'Finish stop' : 'Next'}</button>
+    </div>
+
+    <Pager course={course} prev={prev} next={next} />
   </div>
 </Base>

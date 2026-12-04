@@ -1,0 +1,81 @@
+---
+import Base from '../../layouts/Base.astro';
+import { archive, courseHref, courseLabel } from '../../lib/content.mjs';
+import { reviewCards } from '../../lib/steps.mjs';
+
+export function getStaticPaths() {
+  return archive.courses.map((course) => ({
+    params: { course: course.id },
+    props: { course },
+  }));
+}
+
+const { course } = Astro.props;
+const cards = reviewCards(course);
+const label = courseLabel(course);
+const base = import.meta.env.BASE_URL;
+---
+
+<Base
+  title={`Review · ${label}`}
+  description="Mistake notebook and spaced review of the instructor's check questions."
+  crumbs={[
+    { href: base, label: 'Azure' },
+    { href: courseHref(course), label },
+    { label: 'Review' },
+  ]}
+>
+  <div class="page review-page">
+    <p class="page-kicker">错题本</p>
+    <h1 class="page-title">Review deck</h1>
+    <p class="page-intro">
+      Check questions from the lessons, in the instructor’s words. Miss one on the trail and it comes back tomorrow, then a few days later.
+      <strong id="due-count">None due</strong>
+    </p>
+    <div class="review-tools">
+      <button type="button" id="study-due">Study due</button>
+      <button type="button" class="ghost" id="study-all">Flip through all</button>
+    </div>
+
+    <div class="deck" id="deck">
+      {
+        cards.map((card, index) => (
+          <article class="deck-card" data-deck-card={card.id} data-due="0" hidden={index !== 0}>
+            <p class="step-kicker">Check question</p>
+            <p class="deck-where">
+              <a href={`${base}${course.id}/${card.topic.slug}/#m-${card.step.messageIndex}`}>{card.topic.title}</a>
+              <span data-card-state>New</span>
+            </p>
+            <div class="prose deck-question">
+              <Fragment set:html={card.step.html} />
+            </div>
+            <div class="recall">
+              <label for={`deck-${index}`}>Answer first</label>
+              <textarea id={`deck-${index}`} rows="3" placeholder="Say it in your own words"></textarea>
+              <button type="button" data-deck-reveal>Show the class thread</button>
+            </div>
+            <div class="deck-reveal" hidden>
+              {card.reveal.length === 0 && <p class="recall-note">The class has not answered this check yet.</p>}
+              {card.reveal.map((step) => (
+                <div class={`reveal-block ${step.role}`}>
+                  <p class="turn-meta">
+                    <span class="who">{step.role === 'learner' ? 'Learner' : 'Instructor'}</span>
+                    <time>{step.timestamp}</time>
+                  </p>
+                  <div class="prose">
+                    <Fragment set:html={step.html} />
+                  </div>
+                </div>
+              ))}
+              <div class="rate">
+                <button type="button" data-rate="miss" data-card={card.id}>Missed it</button>
+                <button type="button" class="ghost" data-rate="got" data-card={card.id}>Got it</button>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <p class="deck-empty" id="deck-empty" hidden>Nothing in this pass. The trail is clear for now.</p>
+  </div>
+</Base>

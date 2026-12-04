@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import Sidebar from '../components/Sidebar.astro';
+import { archive, href } from '../lib/content.mjs';
+
+const reviewHref = href(archive.courses[0].id, 'review');
 
 const { title = 'Azure', crumbs = [], description = '' } = Astro.props;
 const fullTitle = title === 'Azure' ? 'Azure' : `${title} · Azure`;
@@ -81,6 +84,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </button>
           </div>
         </header>
+        <div class="hud" id="hud">
+          <div class="hud-stat">
+            <strong id="hud-streak">0</strong>
+            <small>day streak</small>
+          </div>
+          <div class="hud-stat">
+            <strong id="hud-xp">0</strong>
+            <small>XP</small>
+          </div>
+          <div class="hud-goal">
+            <span id="hud-goal-label">0/40 XP today</span>
+            <span class="hud-track"><span id="hud-goal-bar"></span></span>
+          </div>
+          <span class="hud-freeze" id="hud-freeze" title="One missed day won't reset the streak">1 freeze</span>
+          <a class="hud-link" href={reviewHref}>Review</a>
+        </div>
         <main id="main">
           <slot />
         </main>

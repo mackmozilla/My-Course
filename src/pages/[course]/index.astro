@@ -1,16 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import {
-  archive,
-  browseHref,
-  checkOpen,
-  courseHref,
-  courseLabel,
-  courseStats,
-  displayWeeks,
-  isOtherWeek,
-} from '../../lib/content.mjs';
-import { topicHref } from '../../lib/content.mjs';
+import Trail from '../../components/Trail.astro';
+import { archive, courseHref, courseLabel, courseStats } from '../../lib/content.mjs';
 
 export function getStaticPaths() {
   return archive.courses.map((course) => ({
@@ -23,7 +14,7 @@ const { course } = Astro.props;
 const stats = courseStats(course);
 const label = courseLabel(course);
 const base = import.meta.env.BASE_URL;
-const description = `${course.title}. ${stats.studyWeeks} weeks and ${stats.studyTopics} topics, plus onboarding notes.`;
+const description = `${course.title}. A trail of short stops, with check questions before the reveal.`;
 ---
 
 <Base
@@ -31,39 +22,14 @@ const description = `${course.title}. ${stats.studyWeeks} weeks and ${stats.stud
   description={description}
   crumbs={[{ href: base, label: 'Azure' }, { label }]}
 >
-  <div class="page">
+  <div class="page trail-page">
     <p class="page-kicker">{label}</p>
     <h1 class="page-title">{course.title}</h1>
     <p class="page-intro">
-      {stats.studyTopics} topics across {stats.studyWeeks} weeks. Each topic is its own page.
-      Onboarding and logistics stay at the end.
+      {stats.studyTopics} topics across {stats.studyWeeks} weeks. Each stop is a short slice of the lesson.
+      Onboarding sits on a side path at the end, and nothing is locked.
     </p>
-    <p><a href={browseHref(course)}>Browse all topics</a></p>
-
-    {
-      displayWeeks(course).map((week) => (
-        <section class:list={['week', { 'is-other': isOtherWeek(week) }]} id={week.id}>
-          <h2>{week.title}</h2>
-          <p class="week-count">{week.topics.length} {week.topics.length === 1 ? 'topic' : 'topics'}</p>
-          {isOtherWeek(week) && (
-            <p class="other-note">Onboarding and scheduling. Kept so the conversation still reads in order, separate from the weekly lessons.</p>
-          )}
-          <div>
-            {week.topics.map((topic, index) => (
-              <a class="topic-row" href={topicHref(course, topic)}>
-                <span class="topic-index">{String(index + 1).padStart(2, '0')}</span>
-                <span class="topic-name">{topic.title}</span>
-                <span class="topic-meta">
-                  {topic.messages.length} {topic.messages.length === 1 ? 'message' : 'messages'}
-                  {checkOpen(topic) ? <span class="open-flag"> · Check question open</span> : null}
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-      ))
-    }
-
+    <Trail course={course} />
     <p class="colophon">
       Extracted {archive.extracted_at}. Transcript through position {archive.last_position}.
     </p>

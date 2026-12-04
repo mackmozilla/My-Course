@@ -1,3 +1,12 @@
+import {
+  finishTopic,
+  paintProgress,
+  recordCheck,
+  recordStep,
+  savedStep,
+  scheduleCard,
+} from './progress.js';
+
 const base = import.meta.env.BASE_URL || '/';
 
 function escapeHtml(value) {
@@ -313,8 +322,8 @@ function highlightQuery() {
   if (first && !window.location.hash) first.scrollIntoView({ block: 'center' });
 }
 
-async function renderDiagrams() {
-  const blocks = [...document.querySelectorAll('.diagram')];
+async function renderDiagrams(root = document) {
+  const blocks = [...root.querySelectorAll('.diagram')].filter((block) => !block.querySelector('svg'));
   if (!blocks.length) return;
   blocks.forEach((block) => {
     if (!block.dataset.src) {
@@ -345,6 +354,210 @@ async function renderDiagrams() {
   }
 }
 
+function toast(text) {
+  const note = document.createElement('div');
+  note.className = 'toast';
+  note.textContent = text;
+  document.body.append(note);
+  window.setTimeout(() => note.remove(), 1700);
+}
+
+function burst() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const layer = document.createElement('div');
+  layer.className = 'confetti';
+  const colors = ['#0078d4', '#f5c451', '#ff8a5b', '#3cba7a', '#ffffff'];
+  for (let i = 0; i < 42; i += 1) {
+    const bit = document.createElement('i');
+    bit.style.left = `${Math.random() * 100}%`;
+    bit.style.background = colors[i % colors.length];
+    bit.style.animationDelay = `${Math.random() * 0.2}s`;
+    layer.append(bit);
+  }
+  document.body.append(layer);
+  window.setTimeout(() => layer.remove(), 1700);
+}
+
+function announce(result) {
+  if (result?.xp) toast(`+${result.xp} XP`);
+  (result?.badges || []).forEach((badge) => toast(badge.name));
+}
+
+function initPlayer() {
+  const player = document.getElementById('player');
+  if (!player) return;
+  const steps = [...player.querySelectorAll('.step')];
+  if (!steps.length) return;
+  const slug = player.dataset.slug;
+  const total = steps.length;
+  const prev = document.getElementById('step-prev');
+  const next = document.getElementById('step-next');
+  const count = document.getElementById('step-count');
+  const mode = document.getElementById('read-mode');
+  const done = document.getElementById('done-card');
+  let index = 0;
+  let reading = false;
+
+  const hashStep = () => {
+    if (location.hash.startsWith('#m-')) {
+      const host = document.querySelector(location.hash);
+      const step = host?.querySelector('.step') || host?.closest('.step');
+      const found = steps.indexOf(step);
+      if (found >= 0) return found;
+    }
+    const hit = player.querySelector('.query-hit');
+    if (hit) {
+      const found = steps.indexOf(hit.closest('.step'));
+      if (found >= 0) return found;
+    }
+    return savedStep(slug);
+  };
+
+  function show(nextIndex) {
+    index = Math.max(0, Math.min(total - 1, nextIndex));
+    if (reading) return;
+    steps.forEach((step, stepIndex) => {
+      step.hidden = stepIndex !== index;
+      step.classList.toggle('is-current', stepIndex === index);
+    });
+    player.querySelectorAll('.turn').forEach((turn) => {
+      turn.hidden = !turn.querySelector('.step:not([hidden])');
+    });
+    if (count) count.textContent = `${index + 1} / ${total}`;
+    if (prev) prev.disabled = index === 0;
+    if (next) next.textContent = index === total - 1 ? 'Finish stop' : 'Next';
+    renderDiagrams(steps[index]);
+  }
+
+  function setReading(on) {
+    reading = on;
+    document.body.classList.toggle('is-reading', on);
+    mode?.setAttribute('aria-pressed', String(on));
+    if (mode) mode.textContent = on ? 'Step through' : 'Read all';
+    if (on) {
+      steps.forEach((step) => { step.hidden = false; });
+      player.querySelectorAll('.turn').forEach((turn) => { turn.hidden = false; });
+      renderDiagrams(player);
+      return;
+    }
+    show(index);
+  }
+
+  prev?.addEventListener('click', () => show(index - 1));
+  next?.addEventListener('click', () => {
+    const step = steps[index];
+    if (step.dataset.kind === 'check' && !step.classList.contains('is-locked')) {
+      step.classList.add('needs-answer');
+      step.querySelector('textarea')?.focus();
+      return;
+    }
+    announce(recordStep(slug, index, total, step.dataset.kind));
+    if (index >= total - 1) {
+      const result = finishTopic(slug, total, player.dataset.weekSlugs);
+      announce(result);
+      if (done) done.hidden = false;
+      burst();
+      return;
+    }
+    show(index + 1);
+  });
+  mode?.addEventListener('click', () => setReading(!reading));
+
+  player.addEventListener('click', (event) => {
+    const step = event.target.closest('.step');
+    if (!step) return;
+    if (event.target.closest('[data-lock], [data-aloud]')) {
+      const typed = step.querySelector('textarea')?.value.trim() || '';
+      if (event.target.closest('[data-lock]') && typed.length < 4) {
+        step.classList.add('needs-answer');
+        return;
+      }
+      step.classList.remove('needs-answer');
+      step.classList.add('is-locked');
+      const note = step.querySelector('.recall-note');
+      if (note) note.hidden = false;
+      const result = recordCheck(slug, Number(step.dataset.i), step.dataset.card, typed);
+      announce(result);
+      return;
+    }
+    const rate = event.target.closest('[data-rate]');
+    if (rate) {
+      const result = scheduleCard(rate.dataset.card, rate.dataset.rate);
+      announce(result);
+      toast(rate.dataset.rate === 'miss' ? 'Saved to the review deck' : 'Marked as got it');
+      rate.closest('.rate')?.classList.add('is-set');
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    const typing = ['INPUT', 'TEXTAREA'].includes(event.target.tagName);
+    if (typing || reading) return;
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      next?.click();
+    }
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      prev?.click();
+    }
+  });
+
+  index = Math.max(0, Math.min(total - 1, hashStep()));
+  show(index, false);
+}
+
+function initDeck() {
+  const deck = document.getElementById('deck');
+  if (!deck) return;
+  const cards = [...deck.querySelectorAll('.deck-card')];
+  let mode = 'all';
+  let cursor = 0;
+
+  const listFor = () => (mode === 'due' ? cards.filter((card) => card.dataset.due === '1') : cards);
+
+  function show(index) {
+    const list = listFor();
+    cards.forEach((card) => { card.hidden = true; });
+    const empty = document.getElementById('deck-empty');
+    if (!list.length) {
+      if (empty) empty.hidden = false;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    cursor = Math.max(0, Math.min(list.length - 1, index));
+    list[cursor].hidden = false;
+  }
+
+  document.getElementById('study-due')?.addEventListener('click', () => {
+    mode = 'due';
+    show(0);
+  });
+  document.getElementById('study-all')?.addEventListener('click', () => {
+    mode = 'all';
+    show(0);
+  });
+
+  deck.addEventListener('click', (event) => {
+    const reveal = event.target.closest('[data-deck-reveal]');
+    if (reveal) {
+      const card = reveal.closest('.deck-card');
+      const panel = card.querySelector('.deck-reveal');
+      if (panel) panel.hidden = false;
+      reveal.hidden = true;
+      return;
+    }
+    const rate = event.target.closest('[data-rate]');
+    if (!rate) return;
+    const result = scheduleCard(rate.dataset.card, rate.dataset.rate);
+    announce(result);
+    toast(rate.dataset.rate === 'miss' ? 'Back tomorrow' : 'Spaced out');
+    paintProgress();
+    show(cursor + 1);
+  });
+
+  show(0);
+}
+
 document.body.classList.add('js');
 initTheme();
 initNav();
@@ -352,4 +565,8 @@ initContinue();
 initView();
 initSearch();
 highlightQuery();
+initPlayer();
+initDeck();
+paintProgress();
+window.addEventListener('azure-progress', paintProgress);
 renderDiagrams();
