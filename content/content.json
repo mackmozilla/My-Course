@@ -1,8 +1,9 @@
 {
   "source_agent": "Azure Instructor (4b29765b-1ee1-4fe2-bdb8-556025b108ec)",
-  "extracted_at": "Monday, Nov 30, 2026, 6:53 PM (UTC+5)",
-  "last_position": 138,
-  "transcript_positions": "0–138 (139 positions total)",
+  "extracted_at": "Saturday, Dec 5, 2026, 10:11 AM (UTC+5)",
+  "last_position": 132,
+  "transcript_positions": "0–132 (133 positions total)",
+  "position_numbering": "Renumbered after the Nov 30 extract. The previous last_position 138 was from the old 0–138 (139 positions) scheme and no longer maps 1:1 onto this transcript. This refresh uses the current scheme: 133 positions, numbered 0–132. New lessons were located by matching the Week 3 Topic 3 Conditional Access check question (unanswered at the old end), then appending everything after it. Dumps: /workspace/az-lessons-raw/dec5/instructor-earlier.txt (positions 19–74) and instructor-latest.txt (positions 75–132).",
   "session": "single session on agent id 4b29765b-1ee1-4fe2-bdb8-556025b108ec; no other lesson sessions found",
   "courses": [
     {
@@ -425,6 +426,80 @@
                   "role": "instructor",
                   "timestamp": "Monday, Nov 30, 2026, 6:29 PM (UTC+5)",
                   "markdown": "**Week 3, Topic 3: Conditional Access**\n\n**Definition:** Conditional Access is Entra ID's rule engine. It checks the details of each sign-in and then decides whether to allow it, block it, or ask for more proof such as MFA.\n\n**Analogy:** A nightclub bouncer with a rulebook. Regulars on a weekday walk straight in. A stranger at 2 AM has to show ID. Anyone on the banned list doesn't get in at all.\n\n**AZ-900 level:** Each rule works as **if these signals, then this decision**.\n- **Signals (the \"if\"):** who the user or group is, their location or IP address, their device and whether it's managed, which app they're opening, and how risky the sign-in looks.\n- **Decisions (the \"then\"):** allow access, require MFA, require a compliant device, or block access.\n\nIt exists so security can be strict where the risk is high without annoying people where the risk is low.\n\n**AZ-104 level:** Conditional Access needs a **Microsoft Entra ID P1** license (P2 adds risk-based rules). Each policy is built from **assignments** (users, apps, conditions) and **access controls** (grant or block). Always start a new policy in **report-only mode**, which logs what *would* happen without enforcing it, and always exclude your break-glass account so you can't lock yourself out.\n\n**Exam trap:** Conditional Access runs **after** the first step of authentication. It decides what happens next, so it's not a firewall that stops traffic before sign-in. Also, it needs **P1 or higher**, not the free tier.\n\n**Check question:** A company wants to block sign-ins from countries where it has no staff, but require MFA only for admins everywhere. Is that one policy or two, and what's the signal and the decision in each?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Wednesday, Dec 2, 2026, 5:23 PM (UTC+5)",
+                  "markdown": "\"in each\" gave it away i think, these are two policies. \n1. if: countries where it has no staff then: block sign-ins\n2. if: admins then: require MFA"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 2, 2026, 5:23 PM (UTC+5)",
+                  "markdown": "Correct, and fair point, the wording did give it away. On the exam, though, the hint won't be there, so here's the rule to remember: if the \"who\" is different, you need a separate policy. Policy 1 applies to all users with a location signal, and Policy 2 applies only to admin roles. One small detail for policy 1: you'd set it up in **Entra ID > Security > Conditional Access > Named locations** first, list the countries there, and then reference that list in the policy.\n\n"
+                }
+              ]
+            },
+            {
+              "id": "week-3-topic-4",
+              "title": "Week 3, Topic 4: External identities",
+              "slug": "week-3-topic-4-external-identities",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 2, 2026, 5:23 PM (UTC+5)",
+                  "markdown": "**Week 3, Topic 4: External identities**\n\n**Definition:** External identities let people from outside your organization, like partners, vendors, or customers, sign in to your apps using their own accounts.\n\n**Analogy:** A visitor badge at an office. The visitor keeps their own ID from their own company. You just give them a badge that opens the meeting room and nothing else.\n\n**AZ-900 level:** There are two main flavors:\n- **B2B collaboration:** you invite a partner as a **guest user**. They sign in with their own work, Microsoft, or Google account, and you control what they can reach.\n- **B2C (now Entra External ID for customers):** a separate setup where millions of customers sign up for *your* customer-facing app.\n\n**AZ-104 level:** You invite a guest at **Entra ID > Users > All users > New user > Invite external user**. Guests appear with **User type = Guest**. Who's allowed to invite them is controlled at **Entra ID > External Identities > External collaboration settings**. You can assign guests to groups and roles just like members, and Conditional Access can require MFA for them too.\n\n**Exam trap:** A guest **doesn't get a new password in your tenant**. They authenticate with their *home* identity provider. Your tenant only handles authorization, meaning what they can access.\n\n**Check question:** A consultant from Contoso needs access to one of your SharePoint sites for three months. Should you create a regular member account for them with a new password, or invite them as a B2B guest? Give one reason why."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:11 PM (UTC+5)",
+                  "markdown": "test me on topic 1-3. before i learn this."
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:11 PM (UTC+5)",
+                  "markdown": "Good call. We'll park external identities for now. Here's a 10-question quiz on Topics 1 to 3, which cover Entra ID basics, MFA and security defaults, and Conditional Access. Answer them all in one reply, and I'll mark them together.\n\n1. What's the difference between authentication and authorization? Give a one-line example of each.\n2. Your company runs on-premises Active Directory and wants staff to use the same username and password for Microsoft 365. Which tool syncs those identities to Entra ID?\n3. A manager says, \"Just push a Group Policy from Entra ID to lock down USB drives on laptops.\" What's wrong with that, and what should be used instead?\n4. Name the three categories of MFA factors, with one example of each.\n5. Is a password plus a security question MFA? Why or why not?\n6. A 10-person startup with free Entra ID licenses wants basic MFA protection today with zero configuration. What should they turn on, and where in the portal?\n7. Can you run security defaults and Conditional Access at the same time? What happens if you want Conditional Access?\n8. What's a break-glass account, and why do you exclude it from Conditional Access policies?\n9. You're about to roll out a policy that blocks all sign-ins from outside Pakistan. You're nervous it might lock out staff who are traveling. Which policy mode do you use first, and what does it do?\n10. Scenario: an admin says, \"I'll create a Conditional Access policy that requires MFA when the user's sign-in risk is high.\" The tenant has P1 licenses. Will this work? Why or why not?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:29 PM (UTC+5)",
+                  "markdown": "1. authentication: checking you are, who you say you are.\nauthorization: checking what level of permission do you have.\n2. microsoft Intune\n3. Entra ID only authorizes and authenticates, pushing group policy is active directory domain service thing.\n4. a)PIN or password, something you know\n    b)something you have, MS authenticator app\n    c) something you are, facial or fingerprint recognition\n5. both are something you know, MFA requires 2 or more in different categories.\n6. MFA requires P1 License (P2 comes with rules based). having received the license Entra ID-> Security-> turn on MFA\n7. no, it is one or the other. condition access is entra id's rule engine. it checks every sign-in and decides whether to allow it, block it or more MFA.\n8. break glass account is an emergency account if and when you lock yourself out. you exclude it for the very purpose.\n9. always apply report-only mode on a new policy. which logs what it WOULD do when a condition is met.\n10. no, it requires p2 license. explain this though"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:29 PM (UTC+5)",
+                  "markdown": "**Score: 7/10.** Your MFA and Conditional Access logic is solid, but Q2 and Q6 are classic exam traps, so we'll fix them.\n\n1. ✅ (0.75) The definitions are right, but the examples were missing. Authentication is logging in with a password and your Authenticator app. Authorization is being allowed to read a resource group but not delete it.\n2. ❌ The answer is **Microsoft Entra Connect** (formerly Azure AD Connect). Intune manages *devices*. Entra Connect syncs *identities* from on-premises Active Directory to Entra ID.\n3. ½ The diagnosis is right, since Group Policy belongs to on-premises Active Directory Domain Services. But the question also asked for the replacement: **Intune**, at intune.microsoft.com > Devices > Configuration.\n4. ✅ All three, with clean examples.\n5. ✅ Exactly right. Two factors from the same category isn't MFA.\n6. ❌ This one's important. The answer is **security defaults**, which is **free** and needs no license or setup. Find it at **Entra ID > Overview > Properties > Manage security defaults**. The license you mentioned is for Conditional Access.\n7. ✅ (0.75) Right. The missing step is that you must **turn security defaults off first**, then build Conditional Access policies.\n8. ✅ If a bad policy locks out every admin, the break-glass account is your only way back in. Store it offline and monitor its sign-ins.\n9. ✅ Perfect.\n10. ✅ Correct. Here's why:\n\n**Why risk needs P2.** \"Sign-in risk\" is a score that Microsoft's **Entra ID Protection** calculates in real time using threat intelligence. It looks for things like impossible travel (Karachi, then London 10 minutes later), anonymous IP addresses or Tor, leaked credentials found on the dark web, and unfamiliar sign-in patterns. P1 lets Conditional Access use *facts you configure*, such as user, group, location, device, and app. P2 adds *Microsoft's intelligence* about whether a sign-in looks suspicious. So P1 gives you rules based on what's known, and P2 adds rules based on risk. You'll see it at **Entra ID > Protection > Identity Protection**.\n\n**Quick redo, one line each:**\na) Which tool syncs on-premises users to Entra ID?\nb) A free-tier startup wants MFA today with zero setup. What do they turn on?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:42 PM (UTC+5)",
+                  "markdown": "a) Entra Connect syncs identities from on-premises Active Directory to Entra ID\nb) security defaults"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 2, 2026, 7:42 PM (UTC+5)",
+                  "markdown": "Both right, so Topics 1 to 3 are locked in. Back to Topic 4, the check question from earlier:\n\nA consultant from Contoso needs access to one of your SharePoint sites for three months. Should you create a regular member account for them with a new password, or invite them as a B2B guest? Give one reason why."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Friday, Dec 4, 2026, 7:11 PM (UTC+5)",
+                  "markdown": "\"three months\" indicates temporary/guest. a guest doesn't a new password, they are authenticated by their home identity provider. we just authorize."
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Friday, Dec 4, 2026, 7:11 PM (UTC+5)",
+                  "markdown": "Correct. B2B guest, for the right reason. A second reason that's good to know for the exam: when the consultant leaves Contoso, their home account is disabled, so they automatically lose access to your tenant too, with no orphaned password left behind. For time-limited guests, **Access reviews** (under **Entra ID > Identity Governance**) can also remind you to remove them after the three months.\n\n"
+                }
+              ]
+            },
+            {
+              "id": "week-3-topic-5",
+              "title": "Week 3, Topic 5: Zero Trust",
+              "slug": "week-3-topic-5-zero-trust",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Friday, Dec 4, 2026, 7:11 PM (UTC+5)",
+                  "markdown": "**Week 3, Topic 5: Zero Trust**\n\n**Definition:** Zero Trust is a security model that never trusts a request just because it comes from inside the network. Every access request is verified, every time.\n\n**Analogy:** A hospital where you scan your badge at every ward door, not just at the front entrance. Getting into the lobby doesn't get you into surgery.\n\n**AZ-900 level:** It has three principles:\n1. **Verify explicitly:** check identity, location, device, and risk on every request.\n2. **Use least privilege:** give only the access needed, and only for as long as it's needed.\n3. **Assume breach:** design as if an attacker is already inside, so limit how far they can spread.\n\nIt replaces the old castle-and-moat model, where everything inside the firewall was trusted.\n\n**AZ-104 level:** Zero Trust isn't one product. You build it from tools you've already learned. **Conditional Access** handles verify explicitly. **RBAC** (next week, at **any resource > Access control (IAM)**) and **Privileged Identity Management** (at **Entra ID > Identity Governance > Privileged Identity Management**, which needs P2) handle least privilege. Network segmentation with NSGs and logging handle assume breach.\n\n**Exam trap:** \"Assume breach\" doesn't mean you've *been* breached. It's a design mindset. And Zero Trust isn't a setting you switch on; any answer that says \"enable Zero Trust in the portal\" is wrong.\n\n**Check question:** An admin gets permanent Global Administrator rights \"just in case.\" Which Zero Trust principle does that break, and which Entra feature would fix it?"
                 }
               ]
             }

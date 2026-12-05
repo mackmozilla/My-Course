@@ -9,7 +9,7 @@ Live site: https://mackmozilla.github.io/My-Course/
 ## Update the lessons
 
 1. Replace `content/content.json`, or append new weeks, topics, and messages. Do not rewrite earlier instructor or learner text.
-2. Extraction is append-only by transcript position. `last_position` is the last transcript index already included (currently **138**, Azure Instructor `4b29765b-1ee1-4fe2-bdb8-556025b108ec`). On the next refresh, add only messages after that position, set `last_position` to the new end index, and update `extracted_at`.
+2. Extraction is append-only by transcript position. `last_position` is the last transcript index already included (currently **132**, Azure Instructor `4b29765b-1ee1-4fe2-bdb8-556025b108ec`). On the next refresh, add only messages after that position, set `last_position` to the new end index, and update `extracted_at`.
 3. Commit and push to `main`. GitHub Actions builds the site and deploys it with `actions/deploy-pages`. New check questions show up on the trail and in the review deck automatically. Saved progress keys off topic ids, so earlier stops stay put.
 
 Week and topic boundaries follow the instructor’s headings. The `Other` bucket (onboarding and logistics) stays at the end of the course.
