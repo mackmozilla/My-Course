@@ -1,9 +1,9 @@
 {
   "source_agent": "Azure Instructor (4b29765b-1ee1-4fe2-bdb8-556025b108ec)",
-  "extracted_at": "Saturday, Dec 5, 2026, 10:11 AM (UTC+5)",
-  "last_position": 132,
-  "transcript_positions": "0–132 (133 positions total)",
-  "position_numbering": "Renumbered after the Nov 30 extract. The previous last_position 138 was from the old 0–138 (139 positions) scheme and no longer maps 1:1 onto this transcript. This refresh uses the current scheme: 133 positions, numbered 0–132. New lessons were located by matching the Week 3 Topic 3 Conditional Access check question (unanswered at the old end), then appending everything after it. Dumps: /workspace/az-lessons-raw/dec5/instructor-earlier.txt (positions 19–74) and instructor-latest.txt (positions 75–132).",
+  "extracted_at": "Tuesday, Dec 8, 2026, 4:57 PM (UTC+5)",
+  "last_position": 135,
+  "transcript_positions": "0–135 (136 positions total)",
+  "position_numbering": "Current scheme: 136 positions, numbered 0–135 (Dec 8, 2026 dump /workspace/az-lessons-raw/dec8/instructor-latest.txt, positions 76–135). This is the same scheme as the Dec 5 refresh (then 133 positions, 0–132); the overlapping range 76–132 is byte-identical between the Dec 5 and Dec 8 dumps, and the previously extracted end (Week 3 Topic 5 Zero Trust, unanswered Global Admin check question) is still the last teaching message before the new Dec 6 exchange. The transcript had been renumbered once before, after the Nov 30 extract (old last_position 138, 0–138 / 139-position scheme). New lessons this refresh were located by matching that Zero Trust check question, then appending what follows.",
   "session": "single session on agent id 4b29765b-1ee1-4fe2-bdb8-556025b108ec; no other lesson sessions found",
   "courses": [
     {
@@ -500,6 +500,28 @@
                   "role": "instructor",
                   "timestamp": "Friday, Dec 4, 2026, 7:11 PM (UTC+5)",
                   "markdown": "**Week 3, Topic 5: Zero Trust**\n\n**Definition:** Zero Trust is a security model that never trusts a request just because it comes from inside the network. Every access request is verified, every time.\n\n**Analogy:** A hospital where you scan your badge at every ward door, not just at the front entrance. Getting into the lobby doesn't get you into surgery.\n\n**AZ-900 level:** It has three principles:\n1. **Verify explicitly:** check identity, location, device, and risk on every request.\n2. **Use least privilege:** give only the access needed, and only for as long as it's needed.\n3. **Assume breach:** design as if an attacker is already inside, so limit how far they can spread.\n\nIt replaces the old castle-and-moat model, where everything inside the firewall was trusted.\n\n**AZ-104 level:** Zero Trust isn't one product. You build it from tools you've already learned. **Conditional Access** handles verify explicitly. **RBAC** (next week, at **any resource > Access control (IAM)**) and **Privileged Identity Management** (at **Entra ID > Identity Governance > Privileged Identity Management**, which needs P2) handle least privilege. Network segmentation with NSGs and logging handle assume breach.\n\n**Exam trap:** \"Assume breach\" doesn't mean you've *been* breached. It's a design mindset. And Zero Trust isn't a setting you switch on; any answer that says \"enable Zero Trust in the portal\" is wrong.\n\n**Check question:** An admin gets permanent Global Administrator rights \"just in case.\" Which Zero Trust principle does that break, and which Entra feature would fix it?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Sunday, Dec 6, 2026, 3:35 PM (UTC+5)",
+                  "markdown": "least privileged principle, grant access to only that is needed and for how long it is needed. privileged identity management feature will help in this case"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Sunday, Dec 6, 2026, 3:35 PM (UTC+5)",
+                  "markdown": "Correct on both. PIM gives **just-in-time** access: the admin is \"eligible\" for Global Administrator and activates it for, say, 2 hours when needed, with MFA, a written reason, and optional approval. When the time is up, the rights expire automatically. Remember the phrase **\"eligible vs active assignment\"**, because exams love it.\n\n"
+                }
+              ]
+            },
+            {
+              "id": "week-3-topic-6",
+              "title": "Week 3, Topic 6: Defense in depth",
+              "slug": "week-3-topic-6-defense-in-depth",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Sunday, Dec 6, 2026, 3:35 PM (UTC+5)",
+                  "markdown": "**Week 3, Topic 6: Defense in depth**\n\n**Definition:** Defense in depth means protecting your resources with several layers of security, so if one layer fails, the next one still stops the attacker.\n\n**Analogy:** A bank vault. There's a guard at the door, cameras in the lobby, a locked vault door, a time lock, and dye packs in the cash. A robber has to beat every layer, not just one.\n\n**AZ-900 level:** Microsoft's seven layers, from the outside in:\n1. **Physical security:** Microsoft's datacenters.\n2. **Identity and access:** Entra ID, MFA, Conditional Access.\n3. **Perimeter:** DDoS protection and firewalls.\n4. **Network:** NSGs and segmentation.\n5. **Compute:** patching VMs and securing access to them.\n6. **Application:** secure code and no secrets in code.\n7. **Data:** encryption, the thing everything else protects.\n\n**AZ-104 level:** You configure most of these in later weeks:\n- **NSGs** at **Network security groups > Inbound security rules**.\n- **Azure Firewall** and **DDoS Protection** under **Networking**.\n- **Defender for Cloud** gives one view of your security posture across layers, at **Microsoft Defender for Cloud > Recommendations**.\n\n**Exam trap:** Physical security is the **only** layer you never configure, because Microsoft owns it under shared responsibility. Also, Zero Trust and defense in depth aren't competing ideas. Zero Trust is the *mindset*, and defense in depth is the *layered structure* you build.\n\n**Check question:** An attacker steals a user's password, but the sign-in is blocked because MFA is required. Which layer stopped them? If MFA had failed, name one deeper layer that could still protect the company's data."
                 }
               ]
             }
