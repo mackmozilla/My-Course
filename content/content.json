@@ -1,9 +1,9 @@
 {
   "source_agent": "Azure Instructor (4b29765b-1ee1-4fe2-bdb8-556025b108ec)",
-  "extracted_at": "Tuesday, Dec 8, 2026, 4:57 PM (UTC+5)",
-  "last_position": 135,
-  "transcript_positions": "0–135 (136 positions total)",
-  "position_numbering": "Current scheme: 136 positions, numbered 0–135 (Dec 8, 2026 dump /workspace/az-lessons-raw/dec8/instructor-latest.txt, positions 76–135). This is the same scheme as the Dec 5 refresh (then 133 positions, 0–132); the overlapping range 76–132 is byte-identical between the Dec 5 and Dec 8 dumps, and the previously extracted end (Week 3 Topic 5 Zero Trust, unanswered Global Admin check question) is still the last teaching message before the new Dec 6 exchange. The transcript had been renumbered once before, after the Nov 30 extract (old last_position 138, 0–138 / 139-position scheme). New lessons this refresh were located by matching that Zero Trust check question, then appending what follows.",
+  "extracted_at": "Tuesday, Dec 8, 2026, 5:00 PM (UTC+5)",
+  "last_position": 138,
+  "transcript_positions": "0–138 (139 positions total)",
+  "position_numbering": "Current scheme as of the Dec 8 evening refresh: 139 positions, numbered 0–138. Dump: /workspace/az-lessons-raw/dec8b/instructor-latest.txt (positions 82–138). Same scheme as the earlier Dec 8 refresh (then 136 positions, 0–135) and the Dec 5 refresh (then 133 positions, 0–132). The overlapping JSON lines with /workspace/az-lessons-raw/dec8/instructor-latest.txt match, except one hidden memory-context injection (no user_query) whose memory facts changed; no visible teaching text in the overlap changed. The previously extracted end (Week 3 Topic 6 Defense in depth, unanswered check question) is still the last teaching message before the new Dec 8 4:57 PM exchange. The transcript had been renumbered once before, after the Nov 30 extract (old last_position 138, 0–138 / 139-position scheme).",
   "session": "single session on agent id 4b29765b-1ee1-4fe2-bdb8-556025b108ec; no other lesson sessions found",
   "courses": [
     {
@@ -522,6 +522,28 @@
                   "role": "instructor",
                   "timestamp": "Sunday, Dec 6, 2026, 3:35 PM (UTC+5)",
                   "markdown": "**Week 3, Topic 6: Defense in depth**\n\n**Definition:** Defense in depth means protecting your resources with several layers of security, so if one layer fails, the next one still stops the attacker.\n\n**Analogy:** A bank vault. There's a guard at the door, cameras in the lobby, a locked vault door, a time lock, and dye packs in the cash. A robber has to beat every layer, not just one.\n\n**AZ-900 level:** Microsoft's seven layers, from the outside in:\n1. **Physical security:** Microsoft's datacenters.\n2. **Identity and access:** Entra ID, MFA, Conditional Access.\n3. **Perimeter:** DDoS protection and firewalls.\n4. **Network:** NSGs and segmentation.\n5. **Compute:** patching VMs and securing access to them.\n6. **Application:** secure code and no secrets in code.\n7. **Data:** encryption, the thing everything else protects.\n\n**AZ-104 level:** You configure most of these in later weeks:\n- **NSGs** at **Network security groups > Inbound security rules**.\n- **Azure Firewall** and **DDoS Protection** under **Networking**.\n- **Defender for Cloud** gives one view of your security posture across layers, at **Microsoft Defender for Cloud > Recommendations**.\n\n**Exam trap:** Physical security is the **only** layer you never configure, because Microsoft owns it under shared responsibility. Also, Zero Trust and defense in depth aren't competing ideas. Zero Trust is the *mindset*, and defense in depth is the *layered structure* you build.\n\n**Check question:** An attacker steals a user's password, but the sign-in is blocked because MFA is required. Which layer stopped them? If MFA had failed, name one deeper layer that could still protect the company's data."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Tuesday, Dec 8, 2026, 4:57 PM (UTC+5)",
+                  "markdown": "Identity and access layer stopped them, Network layer"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Tuesday, Dec 8, 2026, 4:57 PM (UTC+5)",
+                  "markdown": "Both are right. Identity and access is the layer that stopped them. Network works as a backup layer, but give a concrete example next time, like \"an NSG only allows traffic from the office IP address.\" The strongest answer is the **data layer**. Even if the attacker gets all the way in, encrypted data is useless to them without the keys.\n\nThat's Week 3 done. You've covered Entra ID, MFA, security defaults, Conditional Access, external identities, Zero Trust, and defense in depth.\n\n"
+                }
+              ]
+            },
+            {
+              "id": "week-3-lab",
+              "title": "Week 3 lab",
+              "slug": "week-3-lab",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Tuesday, Dec 8, 2026, 4:57 PM (UTC+5)",
+                  "markdown": "**Week 3 lab (free, about 30 minutes)** at [Entra admin center](https://entra.microsoft.com):\n1. **Create a test user:** go to **Identity > Users > All users > New user > Create new user**. Name it `test.user1`, let Azure generate a password, and check the **User type** column afterward.\n2. **Create a group:** go to **Identity > Groups > All groups > New group**. Pick Group type **Security** and Membership type **Assigned**, name it `az-study-testers`, and add `test.user1` as a member.\n3. **Look, don't change:** go to **Identity > Overview > Properties > Manage security defaults** and note whether it's on.\n4. **Bonus:** invite a personal Gmail or Outlook address as a guest at **Users > New user > Invite external user**. Then compare its User type with `test.user1`.\n\nNow go do the lab. When you finish, tell the Study Director what you actually did."
                 }
               ]
             }
