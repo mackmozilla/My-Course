@@ -55,11 +55,39 @@
 }
 
 [data-skin='hogwarts'][data-theme='dark'] body {
+  background: #120e0b;
+}
+
+.library-night { display: none; }
+[data-skin='hogwarts'][data-theme='dark'] .library-night {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.library-night picture,
+.library-night img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.library-night img {
+  object-fit: cover;
+  object-position: center 42%;
+}
+.library-night::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(700px 280px at 50% -8%, rgba(232, 196, 120, 0.16), transparent 55%),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.42), transparent 14%, transparent 86%, rgba(0, 0, 0, 0.42)),
-    repeating-linear-gradient(90deg, #2c1d13 0 26px, #1a120c 26px 30px, #24180f 30px 54px, #16100c 54px 58px),
-    #16110d;
+    linear-gradient(180deg, rgba(10, 7, 5, 0.42), rgba(10, 7, 5, 0.58)),
+    radial-gradient(820px 380px at 50% -8%, rgba(232, 196, 120, 0.1), transparent 58%);
+}
+[data-skin='hogwarts'][data-theme='dark'] .shell {
+  position: relative;
+  z-index: 1;
 }
 
 [data-skin='hogwarts'][data-theme='dark'] {
@@ -158,6 +186,10 @@
   padding-top: 0.4rem;
   padding-bottom: 0.4rem;
 }
+[data-skin='hogwarts'][data-theme='dark'] .topbar,
+[data-skin='hogwarts'][data-theme='dark'] .hud {
+  background: color-mix(in srgb, #16110d 94%, #000);
+}
 [data-skin='hogwarts'] .icon-btn,
 [data-skin='hogwarts'] .search-open {
   background: var(--bg-elev);
@@ -234,26 +266,39 @@
 .castle-hero {
   position: relative;
   margin: -1.35rem -1.1rem 1.4rem;
-  min-height: min(88vh, 780px);
+  min-height: min(74vh, 640px);
   overflow: hidden;
   background: #070b1c;
   color: #f4e6c4;
 }
-.castle-scene, .castle-art { width: 100%; height: 100%; }
+.castle-scene,
+.castle-scene picture,
+.castle-art { width: 100%; height: 100%; }
 .castle-scene { position: absolute; inset: 0; }
+.castle-scene picture { display: block; }
 .castle-art {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center bottom;
+  object-position: 72% 62%;
+}
+.castle-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(5, 8, 18, 0.7) 0%, rgba(5, 8, 18, 0.38) 30%, rgba(5, 8, 18, 0.08) 50%, transparent 64%),
+    linear-gradient(180deg, rgba(5, 8, 18, 0.18), transparent 24%, transparent 78%, rgba(5, 8, 18, 0.22));
 }
 .castle-copy {
   position: relative;
   z-index: 2;
-  max-width: 34rem;
-  padding: 2.4rem 1.4rem 28rem;
-  background: linear-gradient(180deg, rgba(7, 11, 28, 0.78), rgba(7, 11, 28, 0.32) 52%, transparent);
+  max-width: 28rem;
+  padding: 2.2rem 1.4rem 3.2rem;
+  background: linear-gradient(180deg, rgba(7, 11, 28, 0.55), rgba(7, 11, 28, 0.18) 58%, transparent);
 }
 .castle-copy .eyebrow { color: #e8d39a; }
 .castle-copy h1 {
@@ -281,6 +326,14 @@
 }
 
 .candle-field, .magic-drift { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+@media (min-width: 721px) {
+  .candle-field,
+  .magic-drift {
+    inset: 4% 2% auto max(27rem, 54%);
+    height: 32%;
+    width: auto;
+  }
+}
 .float-candle {
   position: absolute;
   width: 10px;
@@ -321,12 +374,12 @@
   opacity: 0.7;
   animation: spark-drift 9s linear infinite;
 }
-.magic-drift i:nth-child(1) { left: 22%; top: 30%; animation-delay: 0s; }
-.magic-drift i:nth-child(2) { left: 38%; top: 22%; animation-delay: 1.4s; }
-.magic-drift i:nth-child(3) { left: 58%; top: 34%; animation-delay: 2.2s; }
-.magic-drift i:nth-child(4) { left: 70%; top: 18%; animation-delay: 0.8s; }
-.magic-drift i:nth-child(5) { left: 46%; top: 40%; animation-delay: 3s; }
-.magic-drift i:nth-child(6) { left: 80%; top: 36%; animation-delay: 1.8s; }
+.magic-drift i:nth-child(1) { left: 18%; top: 22%; animation-delay: 0s; }
+.magic-drift i:nth-child(2) { left: 36%; top: 14%; animation-delay: 1.4s; }
+.magic-drift i:nth-child(3) { left: 54%; top: 26%; animation-delay: 2.2s; }
+.magic-drift i:nth-child(4) { left: 70%; top: 12%; animation-delay: 0.8s; }
+.magic-drift i:nth-child(5) { left: 46%; top: 30%; animation-delay: 3s; }
+.magic-drift i:nth-child(6) { left: 82%; top: 20%; animation-delay: 1.8s; }
 
 @keyframes candle-float {
   0%, 100% { translate: 0 0; }
@@ -524,8 +577,29 @@
   background:
     radial-gradient(420px 120px at 12% 0%, rgba(232, 196, 120, 0.16), transparent 60%),
     linear-gradient(180deg, rgba(215, 181, 106, 0.08), transparent 30%),
-    var(--bg-elev);
+    #241910;
   border-color: #7a5a32;
+}
+[data-skin='hogwarts'][data-theme='dark'] .topic-head,
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-kicker,
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-title,
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-intro,
+[data-skin='hogwarts'][data-theme='dark'] .player-tools,
+[data-skin='hogwarts'][data-theme='dark'] .step-count,
+[data-skin='hogwarts'][data-theme='dark'] .colophon {
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.82);
+}
+[data-skin='hogwarts'][data-theme='dark'] .topic-head {
+  padding: 0.8rem 0.95rem 0.7rem;
+  border-radius: 14px;
+  background: rgba(14, 10, 7, 0.62);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+}
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-kicker,
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-title,
+[data-skin='hogwarts'][data-theme='dark'] .trail-page > .page-intro {
+  position: relative;
+  z-index: 1;
 }
 
 [data-skin='hogwarts'] .prose {
@@ -618,8 +692,8 @@ html[data-skin='hogwarts']:has(.review-page) .toast {
 }
 
 @media (min-width: 960px) {
-  .castle-hero { margin: -2rem -2.4rem 1.8rem; min-height: min(90vh, 820px); }
-  .castle-copy { padding: 2.8rem 2.4rem 30rem; max-width: 36rem; }
+  .castle-hero { margin: -2rem -2.4rem 1.8rem; min-height: min(76vh, 680px); }
+  .castle-copy { padding: 2.4rem 2.4rem 3.4rem; max-width: 28rem; }
 }
 
 @media (max-width: 720px) {
@@ -636,15 +710,20 @@ html[data-skin='hogwarts']:has(.review-page) .toast {
     position: relative;
     inset: auto;
     order: 2;
-    height: 320px;
+    height: min(128vw, 520px);
   }
-  .castle-fit { transform: translate(-248px, 0); }
+  .castle-art { object-position: center 42%; }
+  .castle-scene::after {
+    background: linear-gradient(180deg, rgba(7, 11, 28, 0.42), transparent 22%, transparent 78%, rgba(7, 11, 28, 0.28));
+  }
   .castle-copy {
     order: 1;
     padding: 1.4rem 1.1rem 1.2rem;
     max-width: none;
-    background: linear-gradient(180deg, rgba(7, 11, 28, 0.2), transparent);
+    background: #070b1c;
   }
+  .library-night img { object-position: center 38%; }
+  [data-skin='hogwarts'][data-theme='dark'] .topic-head { padding: 0.7rem 0.75rem 0.6rem; }
   .player-page { padding-bottom: 8.4rem; }
   .rate { scroll-margin-bottom: 7.5rem; }
   .wax-seal { flex-direction: column; text-align: center; width: 100%; }

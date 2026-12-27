@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar.astro';
 import { archive, href } from '../lib/content.mjs';
 
 const reviewHref = href(archive.courses[0].id, 'review');
+const artBase = import.meta.env.BASE_URL;
 
 const { title = 'Azure', crumbs = [], description = '' } = Astro.props;
 const fullTitle = title === 'Azure' ? 'Azure' : `${title} · Azure`;
@@ -50,6 +51,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <div class="library-night hp-only" aria-hidden="true">
+      <picture>
+        <source
+          media="(max-width: 720px)"
+          srcset={`${artBase}art/library-night-mobile.webp`}
+          type="image/webp"
+          width="720"
+          height="1280"
+        />
+        <img
+          src={`${artBase}art/library-night.webp`}
+          alt=""
+          width="1280"
+          height="720"
+          decoding="async"
+          loading="lazy"
+        />
+      </picture>
+    </div>
     <div class="shell">
       <Sidebar />
       <div class="scrim" id="scrim" hidden></div>
