@@ -1,6 +1,6 @@
 {
   "source_agent": "Azure Instructor (4b29765b-1ee1-4fe2-bdb8-556025b108ec)",
-  "extracted_at": "Tuesday, Dec 8, 2026, 5:00 PM (UTC+5)",
+  "extracted_at": "Sunday, Dec 27, 2026, 4:30 PM (UTC+5)",
   "last_position": 138,
   "transcript_positions": "0–138 (139 positions total)",
   "position_numbering": "Current scheme as of the Dec 8 evening refresh: 139 positions, numbered 0–138. Dump: /workspace/az-lessons-raw/dec8b/instructor-latest.txt (positions 82–138). Same scheme as the earlier Dec 8 refresh (then 136 positions, 0–135) and the Dec 5 refresh (then 133 positions, 0–132). The overlapping JSON lines with /workspace/az-lessons-raw/dec8/instructor-latest.txt match, except one hidden memory-context injection (no user_query) whose memory facts changed; no visible teaching text in the overlap changed. The previously extracted end (Week 3 Topic 6 Defense in depth, unanswered check question) is still the last teaching message before the new Dec 8 4:57 PM exchange. The transcript had been renumbered once before, after the Nov 30 extract (old last_position 138, 0–138 / 139-position scheme).",
@@ -550,6 +550,125 @@
           ]
         },
         {
+          "id": "week-4",
+          "title": "Week 4: Identity & RBAC",
+          "topics": [
+            {
+              "id": "week-4-topic-1",
+              "title": "Week 4: Azure RBAC, least privilege and scope",
+              "slug": "week-4-azure-rbac-least-privilege-and-scope",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Wednesday, Dec 9, 2026, 2:10 PM (UTC+5)",
+                  "markdown": "Repo shows Week 0. Teaching Week 4 as requested, so add it to the repo after so the tally stays honest.\n\n**Week 4: Azure RBAC, least privilege and scope**\n\n**Definition.** Azure role-based access control (RBAC) decides who can do what, and where, on your Azure resources.\n\n**Analogy.** It works like a hotel keycard. The guest is *who*, the keycard's permissions (open the door, use the gym) are *what*, and the floor or room it opens is *where*. Front desk staff hand out the cards, but they can't give anyone a card that opens more than they're allowed to open themselves.\n\n**AZ-900 level.** Every grant is a *role assignment*, made of three parts: a security principal (a user, group, service principal or managed identity), a role definition (like Owner, Contributor or Reader), and a scope. Scopes nest from management group down to subscription, then resource group, then resource, and access granted higher up is inherited by everything below it. Least privilege means you give the smallest role at the narrowest scope that still gets the job done.\n\n**AZ-104 level.** You assign roles in the resource's **Access control (IAM)** blade or with `az role assignment create --assignee <user> --role Reader --scope <resource-group-id>`. You need Owner, User Access Administrator or Role Based Access Control Administrator to assign roles. Contributor can manage resources but can't grant access to anyone. Permissions are additive, so the union of all a person's assignments is what they get. Common problems: a new assignment can take several minutes to apply, someone gets a grant at a scope that's too broad, or access is assigned to individual users when it should go to a group.\n\n**Exam trap.** Azure RBAC roles and Entra ID roles are different systems. A Global Administrator manages the directory, but by default has *no* access to subscriptions or resources until they elevate their access.\n\n**Check question.** Sam has Reader on the subscription and Contributor on the `az-study` resource group. Can Sam delete a storage account inside `az-study`? And can Sam create a VM in a different resource group in that same subscription? Explain why for each."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Saturday, Dec 19, 2026, 5:16 PM (UTC+5)",
+                  "markdown": "since sam has a contributor access only/specifically on `az-study` resource group, he can delete a storage account. since sam has a reader access on the subscription level, he can NOT create a VM in a \"different\" resource group"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Saturday, Dec 19, 2026, 5:16 PM (UTC+5)",
+                  "markdown": "so was i correct?"
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Saturday, Dec 19, 2026, 5:16 PM (UTC+5)",
+                  "markdown": "Spot on, both parts are right. Permissions are additive and flow downward: inside `az-study`, Sam inherits Reader from the subscription plus Contributor on the resource group, so he can delete the storage account there (Contributor manages and deletes resources, just can't grant access). In any other resource group, he only inherits Reader, so he can't create a VM.\n\nNow go do the lab (assign Reader on your study resource group, inspect IAM, then remove the assignment). When you finish, commit the lesson and any lab notes to the repo so the tally stays accurate. If you skip the lab, mark it PARTIAL in the repo."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Monday, Dec 21, 2026, 5:16 PM (UTC+5)",
+                  "markdown": "next topic please"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "week-5",
+          "title": "Week 5: Governance & cost",
+          "topics": [
+            {
+              "id": "week-5-topic-1",
+              "title": "Week 5: Cost factors, the pricing calculator, Cost Management and tags",
+              "slug": "week-5-cost-factors-the-pricing-calculator-cost-management-and-tags",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Monday, Dec 21, 2026, 5:16 PM (UTC+5)",
+                  "markdown": "**Week 5: Cost factors, the pricing calculator, Cost Management and tags**\n\n**Definition.** Azure cost management is about understanding what drives your bill, estimating it ahead of time, and watching it so spending doesn't surprise you.\n\n**Analogy.** It's like running a household budget. You can estimate the month's costs before you shop, which is the pricing calculator. You can track what you actually spend, which is Cost Management. You can set an alert when spending passes a limit, which is a budget. And you can label each receipt by person or project, which is tagging.\n\n**AZ-900 level.** The main cost factors are the resource type and size, the region (prices differ by region), usage (hours running, data transferred), and your pricing model (pay-as-you-go, reservations, or a savings plan). The pricing calculator estimates costs before you build. Cost Management shows actual and forecast spend. A budget sends alerts when spending hits a threshold, like 80% of a set amount. Tags are name and value labels, such as `Project: Shop`, that let you group and filter costs.\n\n**AZ-104 level.** You create budgets under **Cost Management + Billing**, or on a subscription or resource group, and add alert thresholds with email recipients. You apply tags in a resource's **Tags** blade or with `az tag`. Things that go wrong: a stopped VM still charges for its disks and public IP, so you have to deallocate it to stop compute charges; data going out of Azure can cost money while data coming in is free; and tags don't carry over to child resources automatically unless you use a policy.\n\n**Exam trap.** A budget alert only notifies you. It does not stop or shut down resources when the limit is reached.\n\n**Check question.** You set a monthly budget of $20 on your subscription with an alert at 80%. You also stop your VM every night from inside the VM's operating system instead of deallocating it in Azure. What happens when spending reaches $16, and are you still being charged for the VM overnight?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Monday, Dec 21, 2026, 5:29 PM (UTC+5)",
+                  "markdown": "budget will send an alert, since it only notifies and not shutdown VM will keep charging."
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Monday, Dec 21, 2026, 5:29 PM (UTC+5)",
+                  "markdown": "Both parts are right. At $16 (80% of $20) the budget sends an alert and nothing gets shut down, because budgets only notify. The VM also keeps charging overnight, because shutting it down from inside the operating system leaves it in the \"Stopped\" state, and Azure still bills for its allocated compute. To stop compute charges, you have to stop or deallocate it from the Azure portal, CLI or PowerShell, where it shows as \"Stopped (deallocated)\". Its disks and public IP can still cost money even then.\n\nNow go do the lab (use the pricing calculator, then create a budget and an alert). When you finish, commit the lesson and any lab notes to the repo so the tally stays accurate. If you skip the lab, mark it PARTIAL in the repo."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Monday, Dec 21, 2026, 5:34 PM (UTC+5)",
+                  "markdown": "instead ask me 10 exam questions on the topic \"Cost factors, the pricing calculator, Cost Management and tags\""
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Monday, Dec 21, 2026, 5:34 PM (UTC+5)",
+                  "markdown": "Here are 10 exam-style questions on cost factors, the pricing calculator, Cost Management and tags. Answer them in your own words, and I'll mark them once you've tried all 10.\n\n1. Which tool would you use to estimate the monthly cost of resources **before** you deploy them: the pricing calculator, Cost Management, or Azure Advisor?\n\n2. A VM is stopped from inside its operating system. Which charges continue, and which stop once the VM is deallocated from Azure?\n\n3. True or false: when a budget reaches 100% of its amount, Azure automatically stops the resources in that scope.\n\n4. Name three factors that can change the cost of the same Azure resource.\n\n5. You want to group and filter your Azure costs by department. Which feature do you use, and what form does it take?\n\n6. Which direction of data transfer is generally free: data coming into Azure (ingress) or data leaving Azure (egress)?\n\n7. You reserve a VM for one or three years instead of paying as you go. What happens to its cost, and what do you give up?\n\n8. You apply the tag `Env: Prod` to a resource group. Do the resources inside that group automatically get the same tag?\n\n9. Which scopes can a budget be created on? Name at least two.\n\n10. A team wants to reduce costs on underused resources and get recommendations for doing it. Which Azure service gives those recommendations: Cost Management, Azure Advisor, or Service Health?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Monday, Dec 21, 2026, 5:43 PM (UTC+5)",
+                  "markdown": "1. the pricing calculator helps you estimate before you deploy. cost management gives actual and forecast spend. azure advisor is totally different\n2. discs and public IP charges continue and stop once the VM is deallocated from Azure. could i have said allocation charges?\n3. false\n4. type & size, region and usage\n5. use resource group\n6. data coming into Azure (ingress) is free\n7. \n8. no, they are not inherited unless policy is enforced\n9. resource group, subscription\n10. Azure Advisor."
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Monday, Dec 21, 2026, 5:43 PM (UTC+5)",
+                  "markdown": "You got 6 right, 2 partly right, 1 wrong, and 1 unanswered.\n\n1. **Correct.** The pricing calculator estimates before you deploy, and Cost Management shows actual and forecast spend.\n2. **Partly right.** You named the charges that continue after deallocation (disks and public IP), but not which charges continue when the VM is only stopped from inside the OS. In that state the compute stays allocated, so compute is still billed. When you deallocate, the compute charge stops, but disks and public IPs can still cost money. And yes, \"compute charges while allocated\" works as a way to say it. On the exam, look for \"Stopped\" versus \"Stopped (deallocated)\".\n3. **Correct,** it's false. Budgets only notify.\n4. **Mostly correct.** You named type and size, region, and usage. The one you left out is the pricing model: pay-as-you-go, reservations, or a savings plan.\n5. **Not quite.** Resource groups can help organize things, but grouping and filtering costs by department is done with **tags**, which are name and value labels like `Dept: Sales`.\n6. **Correct.** Ingress is generally free, and egress can cost money.\n7. **Unanswered.** A reservation or savings plan lowers the cost compared with pay-as-you-go, in exchange for committing to one or three years.\n8. **Correct.** Tags aren't inherited unless a policy applies them.\n9. **Correct.** Subscription and resource group are both valid. You can also create budgets on management groups and billing scopes.\n10. **Correct,** Azure Advisor.\n\nYour weakest spots are question 2 (stopped versus deallocated) and question 5 (tags). If you want, try question 7 now.\n\nNow go do the lab (use the pricing calculator, then create a budget and an alert). When you finish, commit the lesson and any lab notes to the repo so the tally stays accurate. If you skip the lab, mark it PARTIAL in the repo."
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Monday, Dec 21, 2026, 5:52 PM (UTC+5)",
+                  "markdown": "regarding 2, when we stop from inide the OS compute, discs and IP charge and when we deallocate discs and public IP cost money."
+                },
+                {
+                  "role": "instructor",
+                  "timestamp": "Monday, Dec 21, 2026, 5:52 PM (UTC+5)",
+                  "markdown": "Yes, that's right. If \"compute\" in your first part means the compute charge, then stopping from inside the OS leaves compute, disks and IP billing. Once you deallocate, only the disks and public IP can still cost money, because the compute charge stops. That's the full answer to question 2, so I'll count it as correct. That makes 7 out of 10, with question 5 still wrong and question 7 unanswered. Want to try question 7?"
+                },
+                {
+                  "role": "learner",
+                  "timestamp": "Thursday, Dec 24, 2026, 5:05 PM (UTC+5)",
+                  "markdown": "next topic"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "week-6",
+          "title": "Week 6: Governance & compliance",
+          "topics": [
+            {
+              "id": "week-6-topic-1",
+              "title": "Week 6: Microsoft Purview, Azure Policy, and resource locks",
+              "slug": "week-6-microsoft-purview-azure-policy-and-resource-locks",
+              "messages": [
+                {
+                  "role": "instructor",
+                  "timestamp": "Thursday, Dec 24, 2026, 5:05 PM (UTC+5)",
+                  "markdown": "**Week 6: Microsoft Purview, Azure Policy, and resource locks**\n\n**Definition.** Azure governance and compliance tools enforce rules on what can be built, guard critical resources from accidental changes, and track where your data lives.\n\n**Analogy.** Think of a construction site. Azure Policy is the building code that stops you from putting up an unsafe wall. A resource lock is a padlock on the main breaker so nobody flips it by mistake. Microsoft Purview is the compliance binder that tracks what data you have and how it is protected.\n\n**AZ-900 level.** **Azure Policy** checks resources against rules (such as allowed regions or required tags) and can deny non-compliant deployments or flag existing ones; an **initiative** groups related policies together. **Resource locks** come in two types: `CanNotDelete` (read and modify allowed, delete blocked) and `ReadOnly` (no edits or deletes). Locks apply at subscription, resource group, or resource scope and inherit downward. **Microsoft Purview** handles data governance, risk, and compliance—discovering, classifying, and protecting data across cloud and on-premises sources.\n\n**AZ-104 level.** You assign built-in or custom policies under **Policy > Assignments** (or `az policy assignment create`), using a managed identity when a policy runs remediation tasks like `Modify` or `DeployIfNotExists`. You add locks in a resource's **Locks** blade or with `az lock create`. What can go wrong: a `ReadOnly` lock can break normal actions like listing storage account keys (which uses a POST request), and assigning a new `Deny` policy does not delete existing non-compliant resources—it only marks them non-compliant.\n\n**Exam trap.** Resource locks override RBAC permissions. Even a subscription **Owner** cannot delete a locked resource until they remove the lock first.\n\n**Check question.** You put a `CanNotDelete` lock on the `az-study` resource group. Can an Owner resize a VM inside `az-study`, and can they delete that VM without removing the lock first?"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "id": "other",
           "title": "Other: Onboarding and logistics",
           "topics": [
@@ -660,6 +779,14 @@
           ]
         }
       ]
+    }
+  ],
+  "additional_sources": [
+    {
+      "agent": "Azure instructor",
+      "id": "8cf7636e-4023-4c90-b230-09526f13df1d",
+      "last_position": 60,
+      "note": "Separate transcript numbering; does not continue the original instructor position 138."
     }
   ]
 }
