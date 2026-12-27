@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/hogwarts.css';
 import Sidebar from '../components/Sidebar.astro';
 import { archive, href } from '../lib/content.mjs';
 
@@ -11,7 +12,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin="hogwarts">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -19,19 +20,29 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {description && <meta name="description" content={description} />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${import.meta.env.BASE_URL}favicon.svg`} type="image/svg+xml" />
-    <meta name="theme-color" content="#0078d4" />
+    <meta name="theme-color" content="#1a120c" />
     <meta property="og:title" content={fullTitle} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:type" content="website" />
     <script is:inline>
       (function () {
         try {
+          var skin = localStorage.getItem('course-skin');
+          if (skin !== 'azure' && skin !== 'hogwarts') skin = 'hogwarts';
+          document.documentElement.setAttribute('data-skin', skin);
+          var house = localStorage.getItem('course-house');
+          if (house === 'gryffindor' || house === 'slytherin' || house === 'ravenclaw' || house === 'hufflepuff') {
+            document.documentElement.setAttribute('data-house', house);
+          } else {
+            document.documentElement.removeAttribute('data-house');
+          }
           var stored = localStorage.getItem('theme');
           var theme = stored === 'light' || stored === 'dark'
             ? stored
             : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           document.documentElement.setAttribute('data-theme', theme);
         } catch (err) {
+          document.documentElement.setAttribute('data-skin', 'hogwarts');
           document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
@@ -69,6 +80,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
             </ol>
           </nav>
           <div class="top-actions">
+            <div class="skin-switch" role="group" aria-label="Course appearance">
+              <button type="button" data-skin-choice="hogwarts" aria-pressed="true">
+                <span class="skin-full">Wizarding school</span>
+                <span class="skin-short">School</span>
+              </button>
+              <button type="button" data-skin-choice="azure" aria-pressed="false">Azure</button>
+            </div>
+            <div class="house-picker" role="group" aria-label="Optional house accent">
+              <button type="button" class="crest-g" data-house-choice="gryffindor" aria-pressed="false" aria-label="Gryffindor accent" title="Gryffindor">G</button>
+              <button type="button" class="crest-s" data-house-choice="slytherin" aria-pressed="false" aria-label="Slytherin accent" title="Slytherin">S</button>
+              <button type="button" class="crest-r" data-house-choice="ravenclaw" aria-pressed="false" aria-label="Ravenclaw accent" title="Ravenclaw">R</button>
+              <button type="button" class="crest-h" data-house-choice="hufflepuff" aria-pressed="false" aria-label="Hufflepuff accent" title="Hufflepuff">H</button>
+            </div>
             <button type="button" class="search-open" id="search-open">
               <span>Search</span>
               <kbd>/</kbd>
@@ -87,11 +111,13 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         <div class="hud" id="hud">
           <div class="hud-stat">
             <strong id="hud-streak">0</strong>
-            <small>day streak</small>
+            <small class="azure-only">day streak</small>
+            <small class="hp-only">night watch</small>
           </div>
           <div class="hud-stat">
             <strong id="hud-xp">0</strong>
-            <small>XP</small>
+            <small class="azure-only">XP</small>
+            <small class="hp-only">house points</small>
           </div>
           <div class="hud-goal">
             <span id="hud-goal-label">0/40 XP today</span>

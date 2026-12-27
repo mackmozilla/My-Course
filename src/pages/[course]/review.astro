@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import WaxSeal from '../../components/WaxSeal.astro';
 import { archive, courseHref, courseLabel } from '../../lib/content.mjs';
 import { reviewCards } from '../../lib/steps.mjs';
 
@@ -26,7 +27,8 @@ const base = import.meta.env.BASE_URL;
   ]}
 >
   <div class="page review-page">
-    <p class="page-kicker">错题本</p>
+    <p class="page-kicker azure-only">错题本</p>
+    <p class="page-kicker hp-only">House notebook</p>
     <h1 class="page-title">Review deck</h1>
     <p class="page-intro">
       Check questions from the lessons, in the instructor’s words. Miss one on the trail and it comes back tomorrow, then a few days later.
@@ -53,6 +55,7 @@ const base = import.meta.env.BASE_URL;
               <label for={`deck-${index}`}>Answer first</label>
               <textarea id={`deck-${index}`} rows="3" placeholder="Say it in your own words"></textarea>
               <button type="button" data-deck-reveal>Show the class thread</button>
+              <WaxSeal label="Break the seal to read the class thread" />
             </div>
             <div class="deck-reveal" hidden>
               {card.reveal.length === 0 && <p class="recall-note">The class has not answered this check yet.</p>}

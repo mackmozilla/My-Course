@@ -23,11 +23,16 @@ function isCurrent(path) {
 
 <aside id="sidebar" class="sidebar">
   <a class="brand" href={import.meta.env.BASE_URL}>
-    <svg viewBox="0 0 32 32" aria-hidden="true">
+    <svg class="brand-mark azure-only" viewBox="0 0 32 32" aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#0078D4"></rect>
       <path fill="#fff" d="M16.2 6.2 26.4 25.2h-4.2l-1.8-3.8h-8.4l-1.8 3.8H6L16.2 6.2Zm0 7.1-2.8 5.8h5.6l-2.8-5.8Z"></path>
     </svg>
-    <span>Azure</span>
+    <svg class="brand-mark hp-only" viewBox="0 0 32 32" aria-hidden="true">
+      <rect width="32" height="32" rx="8" fill="#6b4a28"></rect>
+      <path d="M16 5.5 18.2 13h7.3l-5.9 4.3 2.3 7.2L16 20.4 10.1 24.5l2.3-7.2L6.5 13h7.3Z" fill="#d7b56a"></path>
+    </svg>
+    <span class="azure-only">Azure</span>
+    <span class="hp-only">Azure School</span>
   </a>
   <div class="side-scroll">
     {

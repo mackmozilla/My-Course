@@ -1,6 +1,6 @@
 # Azure study site
 
-A static study trail for one Azure instructor’s lessons. Every lesson is rendered from [`content/content.json`](content/content.json). Instructor and learner markdown is shown word for word. The site only changes the presentation: short stops, a course map, check questions you answer before the class thread is revealed, and a review deck. Progress (XP, streak, mistake notebook) stays in the browser.
+A static study trail for one Azure instructor’s lessons. Every lesson is rendered from [`content/content.json`](content/content.json). Instructor and learner markdown is shown word for word. The site only changes the presentation: short stops, a course map, check questions you answer before the class thread is revealed, and a review deck. Progress (XP, streak, mistake notebook) stays in the browser. The default look is a wizarding-school theme; the Azure control in the top bar switches back to the original design. Both looks read these same lessons.
 
 The file is the only content source. Shape: `courses → weeks → topics → messages`, and each message has `role` (`instructor` or `learner`), `timestamp`, and `markdown`.
 
