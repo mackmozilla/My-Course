@@ -36,7 +36,9 @@ function sourceParts(markdown) {
 }
 
 function visibleText(html) {
-  return decode(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  // Strip real tags first. Decoding first would turn lesson placeholders
+  // such as &lt;user&gt; into <user>, which the tag stripper would then drop.
+  return decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
 }
 
 function firstMissing(haystack, words) {

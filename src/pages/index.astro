@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Trail from '../components/Trail.astro';
+import CastleScene from '../components/CastleScene.astro';
 import { BADGES } from '../scripts/progress.js';
 import { archive, courseHref, courseLabel } from '../lib/content.mjs';
 
@@ -10,6 +11,18 @@ const description = 'A short trail through the Azure instructor’s lessons. Ans
 
 <Base title="Azure" crumbs={[{ label: 'Azure' }]} description={description}>
   <div class="page trail-page">
+    <section class="castle-hero hp-only">
+      <CastleScene />
+      <div class="castle-copy">
+        <p class="eyebrow">{course ? courseLabel(course) : 'Study'}</p>
+        <h1>Azure School</h1>
+        <p class="lede">A candlelit school for cloud magic. One stop at a time, then break the seal.</p>
+        <a class="resume" id="resume-hp" hidden href={course ? courseHref(course) : '#'}>
+          Continue
+          <strong>the trail</strong>
+        </a>
+      </div>
+    </section>
     <header class="hero">
       <p class="eyebrow">{course ? courseLabel(course) : 'Study'}</p>
       <h1>Azure</h1>
@@ -23,7 +36,8 @@ const description = 'A short trail through the Azure instructor’s lessons. Ans
     <ul class="badge-row" id="badge-row">
       {BADGES.map((badge) => (
         <li data-badge={badge.id} title={badge.hint}>
-          <span>{badge.name}</span>
+          <span class="azure-only">{badge.name}</span>
+          <span class="hp-only">{badge.houseName || badge.name}</span>
         </li>
       ))}
     </ul>

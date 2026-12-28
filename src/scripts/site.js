@@ -18,6 +18,70 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function currentSkin() {
+  return document.documentElement.dataset.skin === 'azure' ? 'azure' : 'hogwarts';
+}
+
+function paintSkinControls() {
+  const skin = currentSkin();
+  document.querySelectorAll('[data-skin-choice]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.skinChoice === skin));
+  });
+  const house = document.documentElement.dataset.house || '';
+  document.querySelectorAll('[data-house-choice]').forEach((button) => {
+    button.setAttribute('aria-pressed', String(button.dataset.houseChoice === house));
+  });
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  if (themeColor) {
+    themeColor.setAttribute('content', skin === 'azure'
+      ? (document.documentElement.dataset.theme === 'dark' ? '#0c141c' : '#0078d4')
+      : (document.documentElement.dataset.theme === 'dark' ? '#16110d' : '#1a120c'));
+  }
+}
+
+function applySeals() {
+  const hogwarts = currentSkin() === 'hogwarts';
+  const reading = document.body.classList.contains('is-reading');
+  document.querySelectorAll('.step[data-parent-check]').forEach((step) => {
+    const sealed = hogwarts && !reading && step.dataset.unsealed !== '1';
+    step.classList.toggle('is-sealed', sealed);
+  });
+  document.querySelectorAll('.deck-card').forEach((card) => {
+    const panel = card.querySelector('.deck-reveal');
+    const revealed = panel && !panel.hidden;
+    card.classList.toggle('is-sealed', hogwarts && !revealed);
+  });
+}
+
+function initSkin() {
+  paintSkinControls();
+  document.querySelectorAll('[data-skin-choice]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.skinChoice === 'azure' ? 'azure' : 'hogwarts';
+      document.documentElement.dataset.skin = next;
+      try { localStorage.setItem('course-skin', next); } catch { /* ignore */ }
+      paintSkinControls();
+      applySeals();
+      paintProgress();
+      renderDiagrams();
+    });
+  });
+  document.querySelectorAll('[data-house-choice]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = button.dataset.houseChoice;
+      const current = document.documentElement.dataset.house;
+      if (current === next) {
+        document.documentElement.removeAttribute('data-house');
+        try { localStorage.removeItem('course-house'); } catch { /* ignore */ }
+      } else {
+        document.documentElement.dataset.house = next;
+        try { localStorage.setItem('course-house', next); } catch { /* ignore */ }
+      }
+      paintSkinControls();
+    });
+  });
+}
+
 function initTheme() {
   const button = document.getElementById('theme-btn');
   if (!button) return;
@@ -31,6 +95,7 @@ function initTheme() {
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch { /* ignore */ }
     label();
+    paintSkinControls();
     renderDiagrams();
   });
 }
@@ -337,11 +402,12 @@ async function renderDiagrams(root = document) {
     return;
   }
   const dark = document.documentElement.dataset.theme === 'dark';
+  const hogwarts = currentSkin() === 'hogwarts';
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
     theme: dark ? 'dark' : 'neutral',
-    fontFamily: 'Outfit, sans-serif',
+    fontFamily: hogwarts ? 'EB Garamond, Georgia, serif' : 'Outfit, sans-serif',
   });
   for (const block of blocks) {
     const src = block.dataset.src || '';
@@ -366,7 +432,9 @@ function burst() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const layer = document.createElement('div');
   layer.className = 'confetti';
-  const colors = ['#0078d4', '#f5c451', '#ff8a5b', '#3cba7a', '#ffffff'];
+  const colors = currentSkin() === 'hogwarts'
+    ? ['#8d1d1d', '#d7b56a', '#1a472a', '#0e1a40', '#f4e6c4']
+    : ['#0078d4', '#f5c451', '#ff8a5b', '#3cba7a', '#ffffff'];
   for (let i = 0; i < 42; i += 1) {
     const bit = document.createElement('i');
     bit.style.left = `${Math.random() * 100}%`;
@@ -379,8 +447,9 @@ function burst() {
 }
 
 function announce(result) {
-  if (result?.xp) toast(`+${result.xp} XP`);
-  (result?.badges || []).forEach((badge) => toast(badge.name));
+  const hogwarts = currentSkin() === 'hogwarts';
+  if (result?.xp) toast(hogwarts ? `+${result.xp} house points` : `+${result.xp} XP`);
+  (result?.badges || []).forEach((badge) => toast(hogwarts ? (badge.houseName || badge.name) : badge.name));
 }
 
 function initPlayer() {
@@ -420,6 +489,7 @@ function initPlayer() {
       step.hidden = stepIndex !== index;
       step.classList.toggle('is-current', stepIndex === index);
     });
+    applySeals();
     player.querySelectorAll('.turn').forEach((turn) => {
       turn.hidden = !turn.querySelector('.step:not([hidden])');
     });
@@ -437,6 +507,7 @@ function initPlayer() {
     if (on) {
       steps.forEach((step) => { step.hidden = false; });
       player.querySelectorAll('.turn').forEach((turn) => { turn.hidden = false; });
+      applySeals();
       renderDiagrams(player);
       return;
     }
@@ -449,6 +520,11 @@ function initPlayer() {
     if (step.dataset.kind === 'check' && !step.classList.contains('is-locked')) {
       step.classList.add('needs-answer');
       step.querySelector('textarea')?.focus();
+      return;
+    }
+    if (step.dataset.parentCheck && currentSkin() === 'hogwarts' && step.classList.contains('is-sealed')) {
+      step.classList.add('needs-answer');
+      step.querySelector('[data-break-seal]')?.focus();
       return;
     }
     announce(recordStep(slug, index, total, step.dataset.kind));
@@ -466,6 +542,19 @@ function initPlayer() {
   player.addEventListener('click', (event) => {
     const step = event.target.closest('.step');
     if (!step) return;
+    const seal = event.target.closest('[data-break-seal]');
+    if (seal) {
+      const step = seal.closest('.step');
+      if (step) {
+        seal.classList.add('is-breaking');
+        step.dataset.unsealed = '1';
+        window.setTimeout(() => {
+          step.classList.remove('is-sealed', 'needs-answer');
+          step.querySelector('.rate')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+      }
+      return;
+    }
     if (event.target.closest('[data-lock], [data-aloud]')) {
       const typed = step.querySelector('textarea')?.value.trim() || '';
       if (event.target.closest('[data-lock]') && typed.length < 4) {
@@ -539,11 +628,14 @@ function initDeck() {
 
   deck.addEventListener('click', (event) => {
     const reveal = event.target.closest('[data-deck-reveal]');
-    if (reveal) {
-      const card = reveal.closest('.deck-card');
+    if (reveal || event.target.closest('[data-break-seal]')) {
+      const trigger = reveal || event.target.closest('[data-break-seal]');
+      const card = trigger.closest('.deck-card');
       const panel = card.querySelector('.deck-reveal');
       if (panel) panel.hidden = false;
-      reveal.hidden = true;
+      card.querySelector('[data-deck-reveal]')?.setAttribute('hidden', '');
+      card.classList.remove('is-sealed');
+      card.querySelector('[data-break-seal]')?.setAttribute('hidden', '');
       return;
     }
     const rate = event.target.closest('[data-rate]');
@@ -559,7 +651,9 @@ function initDeck() {
 }
 
 document.body.classList.add('js');
+initSkin();
 initTheme();
+applySeals();
 initNav();
 initContinue();
 initView();

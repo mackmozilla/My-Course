@@ -1,6 +1,7 @@
 ---
 import { browseHref, displayWeeks, href, isOtherWeek, topicHref } from '../lib/content.mjs';
 import { trailTopics } from '../lib/steps.mjs';
+import MapOrnaments from './MapOrnaments.astro';
 
 const { course } = Astro.props;
 const topics = trailTopics(course);
@@ -11,6 +12,10 @@ const weeks = displayWeeks(course).map((week) => ({
 let stop = 0;
 ---
 
+<div class="map-board">
+<p class="map-title hp-only">The course map</p>
+<p class="map-legend hp-only">Follow the inked path. Each mark is a lesson, and the side path at the end stays last.</p>
+<MapOrnaments />
 <ol class="trail">
   {
     weeks.map(({ week, topics: weekTopics }) => (
@@ -27,6 +32,12 @@ let stop = 0;
                   data-other={isOtherWeek(week) ? '1' : '0'}
                   href={topicHref(course, item.topic)}
                 >
+                  <span class="node-print hp-only" aria-hidden="true">
+                    <svg viewBox="0 0 28 22">
+                      <ellipse cx="9" cy="13" rx="5.2" ry="7.4" transform="rotate(-18 9 13)"></ellipse>
+                      <ellipse cx="18.5" cy="8" rx="4.4" ry="6.2" transform="rotate(16 18.5 8)"></ellipse>
+                    </svg>
+                  </span>
                   <span class="node-index">{String(stop).padStart(2, '0')}</span>
                   <span class="node-copy">
                     <span class="node-title">{item.topic.title}</span>
@@ -48,3 +59,4 @@ let stop = 0;
   <a href={browseHref(course)}>Browse as a list</a>
   <a href={href(course.id, 'review')}>Review deck</a>
 </p>
+</div>

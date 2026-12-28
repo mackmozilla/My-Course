@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Pager from '../../components/Pager.astro';
+import WaxSeal from '../../components/WaxSeal.astro';
 import {
   archive,
   checkOpen,
@@ -91,6 +92,7 @@ const weekSlugs = week.topics.map((item) => item.slug).join(' ');
                   <span class="who">{step.role === 'learner' ? 'Learner' : 'Instructor'}</span>
                   <time>{step.timestamp}</time>
                 </p>
+                {step.parentCheck && <WaxSeal label="Break the seal to read the class thread" />}
                 <div class:list={['prose', { 'question-card': step.card }]}>
                   <Fragment set:html={step.html} />
                 </div>

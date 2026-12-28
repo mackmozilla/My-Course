@@ -1,0 +1,15 @@
+---
+const { label = 'Break the wax seal' } = Astro.props;
+---
+
+<button type="button" class="wax-seal hp-only" data-break-seal>
+  <span class="wax-seal-mark" aria-hidden="true">
+    <svg viewBox="0 0 72 72">
+      <path d="M36 6 C48 5 58 12 64 22 C70 32 68 46 60 56 C52 66 40 68 30 64 C18 60 8 50 7 38 C6 24 16 12 28 8 C31 7 33 6 36 6 Z" fill="#7a1717"></path>
+      <path d="M36 10 C46 9 55 15 60 24 C65 33 63 45 56 53 C49 61 39 63 31 60 C21 56 13 48 12 38 C11 26 20 16 30 12 C32 11 34 10 36 10 Z" fill="#9a2424"></path>
+      <circle cx="36" cy="36" r="16" fill="none" stroke="#e2c27a" stroke-width="1.5"></circle>
+      <path d="M36 22 L39.2 31.4 L49 31.4 L41.2 37.2 L44.2 46.6 L36 41.2 L27.8 46.6 L30.8 37.2 L23 31.4 L32.8 31.4 Z" fill="#e2c27a"></path>
+    </svg>
+  </span>
+  <span>{label}</span>
+</button>

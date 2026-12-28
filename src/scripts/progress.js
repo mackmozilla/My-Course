@@ -2,13 +2,13 @@ const KEY = 'azure-trail-v1';
 export const DAILY_GOAL = 40;
 
 export const BADGES = [
-  { id: 'first-step', name: 'First stop', hint: 'Finish one step' },
-  { id: 'first-check', name: 'Checked', hint: 'Answer a check before peeking' },
-  { id: 'first-topic', name: 'Trailblazer', hint: 'Clear a whole topic' },
-  { id: 'week', name: 'Week cleared', hint: 'Clear every topic in a week' },
-  { id: 'streak-3', name: '3-day spark', hint: 'Hit the daily goal 3 days running' },
-  { id: 'streak-7', name: 'Week streak', hint: 'Hit the daily goal 7 days running' },
-  { id: 'notebook', name: '错题本', hint: 'Review a card you missed' },
+  { id: 'first-step', name: 'First stop', houseName: 'First footstep', hint: 'Finish one step' },
+  { id: 'first-check', name: 'Checked', houseName: 'Sealed answer', hint: 'Answer a check before peeking' },
+  { id: 'first-topic', name: 'Trailblazer', houseName: 'Corridor cleared', hint: 'Clear a whole topic' },
+  { id: 'week', name: 'Week cleared', houseName: 'Week of house points', hint: 'Clear every topic in a week' },
+  { id: 'streak-3', name: '3-day spark', houseName: 'Three-night watch', hint: 'Hit the daily goal 3 days running' },
+  { id: 'streak-7', name: 'Week streak', houseName: 'Week of vigil', hint: 'Hit the daily goal 7 days running' },
+  { id: 'notebook', name: '错题本', houseName: 'House notebook', hint: 'Review a card you missed' },
 ];
 
 function today() {
@@ -210,9 +210,10 @@ export function paintProgress() {
   if (xp) xp.textContent = String(state.xp);
   if (bar) bar.style.width = `${Math.min(100, Math.round((state.daily.xp / DAILY_GOAL) * 100))}%`;
   if (label) {
+    const points = document.documentElement.dataset.skin === 'hogwarts' ? 'house points' : 'XP';
     label.textContent = state.daily.xp >= DAILY_GOAL
       ? 'Daily goal met'
-      : `${Math.min(state.daily.xp, DAILY_GOAL)}/${DAILY_GOAL} XP today`;
+      : `${Math.min(state.daily.xp, DAILY_GOAL)}/${DAILY_GOAL} ${points} today`;
   }
   if (freeze) freeze.hidden = state.streak.freezes < 1;
 
@@ -230,12 +231,14 @@ export function paintProgress() {
     node.classList.toggle('is-here', node.dataset.slug === here && node.classList.contains('node'));
   });
 
-  const resume = document.getElementById('resume');
-  if (resume && next) {
-    resume.hidden = false;
-    resume.href = next.getAttribute('href');
-    const title = resume.querySelector('strong');
-    if (title) title.textContent = next.querySelector('.node-title')?.textContent || 'the trail';
+  const resumes = [document.getElementById('resume'), document.getElementById('resume-hp')].filter(Boolean);
+  if (next) {
+    resumes.forEach((resume) => {
+      resume.hidden = false;
+      resume.href = next.getAttribute('href');
+      const title = resume.querySelector('strong');
+      if (title) title.textContent = next.querySelector('.node-title')?.textContent || 'the trail';
+    });
   }
 
   const badgeRow = document.getElementById('badge-row');
